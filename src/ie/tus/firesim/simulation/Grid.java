@@ -1,39 +1,50 @@
 package ie.tus.firesim.simulation;
 
-import ie.tus.firesim.simulation.terrain.Terrain;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class Grid {
 
-    private int row, col;
-
+    int row, col;
     private Cell[][] grid;
 
-    // default constructor
-    public Grid() {
-        this(20,20);
-    }
+    // class for x,y coordinates of grid
+    record gridPosition(int row, int col) {}
 
-    public Grid(int row, int col) {
+    HashMap<Cell, gridPosition> burningCells = new HashMap<>();
+
+    public Grid (int row, int col) {
         this.row = row;
         this.col = col;
-
         grid = new Cell[row][col];
+    }
 
-        for (int r = 0; r < row; r++) {
-            for (int c = 0; c < col; c++) {
-                // temp line
-                Terrain terra = new Terrain("forest", 80);
-                grid[r][c] = new Cell(terra);
+    public Grid() {
+        this(20, 20);
+    }
+
+    public void drawGrid() {
+        for (int i = 0; i < row; i++) {
+            for (int j = 0; j < col; j++) {
+                System.out.print(grid[i][j].toString() + " ");
             }
+            System.out.println();
         }
     }
 
-    public void printGrid() {
-        for (int i = 0; i < row; i++) {
-            for (int j = 0; j < col; j++) {
-                System.out.print(grid[i][j].getCell() + " ");
+    public void update() {
+        // for each burning cell
+        // run spread algorithm
+        // burn the cell
+        for (Map.Entry<Cell, gridPosition> entry : burningCells.entrySet()) {
+            Cell cell = entry.getKey();
+            gridPosition pos = entry.getValue();
+            //TODO: spread algorithm here, get spread chane and do spread
+            cell.update();
+            if (cell.getFireState() == Cell.FireState.BURNT) {
+                burningCells.remove(cell);
             }
-            System.out.println();
         }
     }
 }

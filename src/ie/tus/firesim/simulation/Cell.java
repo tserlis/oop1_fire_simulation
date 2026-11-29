@@ -1,8 +1,6 @@
 package ie.tus.firesim.simulation;
 
-import ie.tus.firesim.simulation.terrain.Terrain;
-
-import java.util.ArrayList;
+import ie.tus.firesim.simulation.terrain.*;
 
 public class Cell {
 
@@ -18,44 +16,51 @@ public class Cell {
     - decrement its health count
      */
 
-    private char cell = 'x';
-
     private Terrain terrain;
 
-    private enum FireStates {
+    enum FireState {
         SAFE,
         BURNING,
         BURNT
-    };
+    }
 
-    FireStates burnState;
-
-    private double health;
-
-    ArrayList<Cell> neighbours;
+    private FireState fireState;
 
     public Cell(Terrain terrain) {
-        burnState = state.SAFE;
         this.terrain = terrain;
-        health = 100;
+        this.fireState = FireState.SAFE;
     }
 
-    public char getCell() {
-        return cell;
+    public void setFireState(FireState fireState) {
+        this.fireState = fireState;
     }
 
-    private void setState(FireStates newState) {
-        burnState = newState;
+    public FireState getFireState() {
+        return fireState;
     }
-
 
     public void update() {
-        if (burnState == FireStates.BURNING) {
-            health -= 10;
-            if (health <= 0) {
-                setState(FireStates.BURNT);
+        if (fireState == FireState.BURNING) {
+            terrain.burn();
+            if (terrain.getFuel() <= 0) {
+                setFireState(FireState.BURNT);
             }
-
         }
+    }
+
+    public void ignite() {
+        setFireState(FireState.BURNING);
+    }
+
+    @Override
+    public String toString() {
+        return switch (terrain.toString()) {
+            case "Forest" -> "F";
+            case "Grassland" -> "G";
+            case "Urban" -> "U";
+            case "Water" -> "W";
+            case "Ash" -> "A";
+            default -> throw new IllegalStateException("Unexpected value: " + terrain.toString()); //TODO: REPLACE WITH CUSTOM EXCEPTION
+        };
     }
 }
