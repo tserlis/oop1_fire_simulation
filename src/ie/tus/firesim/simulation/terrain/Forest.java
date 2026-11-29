@@ -3,7 +3,7 @@ package ie.tus.firesim.simulation.terrain;
 public class Forest extends Terrain {
 
     public Forest() {
-        this.name = "forest";
+        this.name = "Forest";
         this.fuel = 90;
         this.burnSpeed = 10;
     }

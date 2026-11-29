@@ -1,6 +1,8 @@
 package ie.tus.firesim.simulation;
 
 
+import ie.tus.firesim.simulation.terrain.Forest;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -8,6 +10,11 @@ public class Grid {
 
     int row, col;
     private Cell[][] grid;
+
+    //Check to end the simulation
+    public boolean isBurntUp() {
+        return burningCells.isEmpty();
+    }
 
     // class for x,y coordinates of grid
     record gridPosition(int row, int col) {}
@@ -19,10 +26,17 @@ public class Grid {
         this.row = row;
         this.col = col;
         grid = new Cell[row][col];
+
+        //TODO: INITALIZE ALL CELLS PROPERLY USING USER CHOSEN TERRAIN
+        for (int i = 0; i < row; i++) {
+            for (int j = 0; j < col; j++) {
+                grid[i][j] = new Cell(new Forest());
+            }
+        }
     }
 
     public Grid() {
-        this(20, 20);
+        this(10, 10);
     }
 
     public void drawGrid() {
