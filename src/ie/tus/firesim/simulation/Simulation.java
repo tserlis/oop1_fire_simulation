@@ -27,6 +27,7 @@ public class Simulation {
             System.out.println("Type 'N' to start next tick...");
             input.nextLine();
         }
+        grid.drawGrid();
     }
 
 }

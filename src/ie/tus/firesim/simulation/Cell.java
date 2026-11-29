@@ -44,6 +44,7 @@ public class Cell {
             terrain.burn();
             if (terrain.getFuel() <= 0) {
                 setFireState(FireState.BURNT);
+                terrain = new Ash();
             }
         }
     }
@@ -54,6 +55,9 @@ public class Cell {
 
     @Override
     public String toString() {
+        if  (fireState == FireState.BURNING) {
+            return "B";
+        }
         return switch (terrain.toString()) {
             case "Forest" -> "F";
             case "Grassland" -> "G";
