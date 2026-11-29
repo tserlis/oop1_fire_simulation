@@ -5,7 +5,7 @@ import java.util.Scanner;
 public class Simulation {
 
 
-    public static void main(String[] args) {
+    static void main() {
         System.out.println("Welcome to the fire simulation.");
         Scanner input = new Scanner(System.in);
         System.out.println("Type 'y' to begin the simulation...");
