@@ -1,5 +1,7 @@
 package ie.tus.firesim.simulation;
 
+import ie.tus.firesim.simulation.terrain.Terrain;
+
 public class Grid {
 
     private int row, col;
