@@ -12,6 +12,7 @@ public class Grid {
     // class for x,y coordinates of grid
     record gridPosition(int row, int col) {}
 
+    // using a hashmap to store burning cells rather than searching entire 2d array for them each tick
     HashMap<Cell, gridPosition> burningCells = new HashMap<>();
 
     public Grid (int row, int col) {
@@ -40,11 +41,16 @@ public class Grid {
         for (Map.Entry<Cell, gridPosition> entry : burningCells.entrySet()) {
             Cell cell = entry.getKey();
             gridPosition pos = entry.getValue();
-            //TODO: spread algorithm here, get spread chane and do spread
+            //TODO: spread algorithm here, get spread chance and do spread
             cell.update();
             if (cell.getFireState() == Cell.FireState.BURNT) {
                 burningCells.remove(cell);
             }
         }
+    }
+
+    public void startFire(int ignitionPointX, int ignitionPointY) {
+        grid[ignitionPointX][ignitionPointY].ignite();
+        burningCells.put(grid[ignitionPointX][ignitionPointY], new gridPosition(ignitionPointX, ignitionPointY));
     }
 }
