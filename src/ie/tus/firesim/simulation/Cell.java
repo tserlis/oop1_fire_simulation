@@ -67,4 +67,8 @@ public class Cell {
             default -> throw new IllegalStateException("Unexpected value: " + terrain.toString()); //TODO: REPLACE WITH CUSTOM EXCEPTION
         };
     }
+
+    Terrain getTerrain() {
+        return terrain;
+    }
 }

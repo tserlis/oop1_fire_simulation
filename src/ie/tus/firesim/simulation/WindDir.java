@@ -7,5 +7,6 @@ public enum WindDir {
     SOUTH_EAST,
     SOUTH,
     SOUTH_WEST,
-    WEST
+    WEST,
+    NORTH_WEST
 };
