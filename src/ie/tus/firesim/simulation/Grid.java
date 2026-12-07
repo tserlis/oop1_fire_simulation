@@ -48,13 +48,15 @@ public class Grid {
         }
     }
 
-    public void update() {
+    public void update(Weather weather) {
         // for each burning cell
         // run spread algorithm
         // burn the cell
         for (Map.Entry<Cell, gridPosition> entry : burningCells.entrySet()) {
             Cell cell = entry.getKey();
             gridPosition pos = entry.getValue();
+            // what values do i need to get?
+            // weather variables, terrain,
             //TODO: spread algorithm here, get spread chance and do spread
             cell.update();
             if (cell.getFireState() == Cell.FireState.BURNT) {

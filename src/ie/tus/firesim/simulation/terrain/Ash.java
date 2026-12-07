@@ -16,5 +16,6 @@ public class Ash extends Terrain {
     @Override
     public double getSpreadChance() {
         return 0;
+
     }
 }
