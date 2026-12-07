@@ -18,6 +18,10 @@ public class Cell {
 
     private Terrain terrain;
 
+    public Cell copy() {
+        return new Cell(terrain);
+    }
+
     enum FireState {
         SAFE,
         BURNING,

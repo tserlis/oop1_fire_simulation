@@ -16,10 +16,11 @@ public class Simulation {
         int x =  input.nextInt();
         int y =  input.nextInt();
         grid.startFire(x, y);
+        Weather weather = new Weather(25, 20, 75, 0,WindDir.EAST);
 
         while (true) {
             grid.drawGrid();
-            grid.update();
+            grid.update(weather);
             if (grid.isBurntUp()) {
                 System.out.println("Complete");
                 break;
