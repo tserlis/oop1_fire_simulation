@@ -1,7 +1,5 @@
 package ie.tus.firesim.simulation;
 
-
-import ie.tus.firesim.simulation.terrain.Terrain;
 import ie.tus.firesim.simulation.terrain.*;
 
 import java.util.HashMap;
@@ -14,7 +12,7 @@ public class Grid {
     private Cell[][] grid;
 
     //Check to end the simulation
-    public boolean isBurntUp() {
+    public boolean isFireOut() {
         return burningCells.isEmpty();
     }
 
@@ -22,10 +20,10 @@ public class Grid {
     record gridPosition(int row, int col) {}
 
     // using a hashmap to store burning cells rather than searching entire 2d array for them each tick
-    HashMap<Cell, gridPosition> burningCells = new HashMap<>();
+    HashMap<gridPosition, Cell> burningCells = new HashMap<>();
 
     // Using a second hashmap to store neighbours of burning cells
-    HashMap<Cell, gridPosition> neighboursToBurningCells = new HashMap<>();
+    HashMap<gridPosition, Cell> neighboursToBurningCells = new HashMap<>();
 
     public Grid (int row, int col) {
         this.row = row;
@@ -62,131 +60,141 @@ public class Grid {
         HashMap<gridPosition, Cell> newBurningCells = copyBurningCellsMap(); //method which provides a deep copy of
         // burningCells map to track changes
 
-        for (Map.Entry<Cell, gridPosition> entry : burningCells.entrySet()) {
-            Cell cell = entry.getKey();
-            gridPosition pos = entry.getValue();
+        for (Map.Entry<gridPosition, Cell> entry : burningCells.entrySet()) {
+            gridPosition pos = entry.getKey();
+            Cell cell = entry.getValue();
+
             newBurningCells.putAll(spreadToNeighbours(pos, weather));
             cell.update();
 
-            if (cell.getFireState() )
+            if (cell.isBurntUp()) {
+                newBurningCells.remove(pos);
+            }
             // throws a concurrent modification error ---> editing a map while it is being iterated over
             //if (cell.getFireState() == Cell.FireState.BURNT) {
             //  burningCells.remove(cell);
             //}
         }
-        burningCells.putAll(newBurningCells);
+        //burningCells.putAll(newBurningCells);
+        burningCells = newBurningCells;
     }
 
     private HashMap<gridPosition, Cell> copyBurningCellsMap() {
-        HashMap<Cell, gridPosition> newBurningCells = new HashMap<>();
-        for (Map.Entry<Cell, gridPosition> entry : burningCells.entrySet()) {
-            Cell cell = entry.getKey();
-            gridPosition pos = entry.getValue();
-            newBurningCells.put(cell.copy(), pos);
+        HashMap<gridPosition, Cell> newBurningCells = new HashMap<>();
+        for (Map.Entry<gridPosition, Cell> entry : burningCells.entrySet()) {
+            Cell cell = entry.getValue();
+            gridPosition pos = entry.getKey();
+            newBurningCells.put(pos, cell);
         }
         return newBurningCells;
     }
 
-
-    //TODO: Break this function apart into smaller more manageable components
-    private HashMap<Cell, gridPosition> spreadToNeighbours(gridPosition pos, Weather weather) {
-        HashMap<Cell, gridPosition> ignitedCells = new HashMap<>(); // To store newly ignited cells
+    private void getNeighbours(gridPosition pos) {
         for (int i = pos.col-1; i <= pos.col+1; i++) {
-            if (i < 0 || i >= this.col) { //break if illegal value
+            if (!(i < 0 || i >= this.col)) {
+                for (int j = pos.row-1;  j <= pos.row+1; j++) {
+                    if (! ((j < 0 || j >= this.row) || (i == pos.col && j == pos.row))) {
+                        gridPosition neighbourPos = new gridPosition(i, j);
+                        if (!burningCells.containsKey(neighbourPos)) {
+                            neighboursToBurningCells.put(neighbourPos, grid[i][j]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private HashMap<gridPosition, Cell> spreadToNeighbours(gridPosition burnerPos, Weather weather) {
+        HashMap<gridPosition, Cell> ignitedCells = new HashMap<>(); //to store newly ignited cells
+        for (Map.Entry<gridPosition, Cell> entry : neighboursToBurningCells.entrySet()) {
+            gridPosition neighbourPos = entry.getKey();
+            // Check that this neighbour is nearby
+            if (neighbourPos.col > burnerPos.col+1 || neighbourPos.col < burnerPos.col-1) {
                 continue;
             }
-            for (int j = pos.row-1; j <= pos.row+1; j++) {
-               if (j < 0 || j >= this.row) { //skip if illegal value
-                   continue;
-               }
-               else if (i == pos.col && j == pos.row) { // skip if matches centre cell
-                   continue;
-               }
-               else {
-                   Cell neighbour = grid[i][j];
-                   Terrain terrain = neighbour.getTerrain();
-                   if (terrain instanceof Ash || terrain instanceof Water) {
-                       continue; //ash and water do not burn
-                   }
-                   else {
-                       double terrainModifier = terrain.getSpreadChance();
-
-                       // Check if affected by wind
-                       double weatherModifier = weather.getHumidity() + weather.getTemperature() + weather.getRainfall()
-                               + switch (weather.getWindDir()) {
-                           case NORTH -> {
-                               if (isInWindDir(i, j, pos.col, pos.row-1)) {
-                                   yield weather.getWindSpeed();
-                               }
-                               else yield 0.0;
-                           }
-                           case NORTH_EAST -> {
-                               if (isInWindDir(i, j, pos.col+1, pos.row-1)) {
-                                   yield weather.getWindSpeed();
-                               }
-                               else yield 0.0;
-                           }
-                           case EAST -> {
-                               if (isInWindDir(i, j, pos.col+1, pos.row)) {
-                                   yield weather.getWindSpeed();
-                               }
-                               else yield 0.0;
-                           }
-                           case SOUTH_EAST -> {
-                               if (isInWindDir(i, j, pos.col+1, pos.row+1)) {
-                                   yield weather.getWindSpeed();
-                               }
-                               else yield 0.0;
-                           }
-                           case SOUTH -> {
-                               if (isInWindDir(i, j, pos.col, pos.row+1)) {
-                                   yield weather.getWindSpeed();
-                               }
-                               else yield 0.0;
-                           }
-                           case SOUTH_WEST -> {
-                               if (isInWindDir(i, j, pos.col-1, pos.row+1)) {
-                                   yield weather.getWindSpeed();
-                               }
-                               else yield 0.0;
-                           }
-                           case WEST -> {
-                               if (isInWindDir(i, j, pos.col-1, pos.row)) {
-                                   yield weather.getWindSpeed();
-                               }
-                               else yield 0.0;
-                           }
-                           case NORTH_WEST -> {
-                               if (isInWindDir(i, j, pos.col-1, pos.row-1)) {
-                                   yield weather.getWindSpeed();
-                               }
-                               else yield 0.0;
-                           }
-                       };
-
-                       // do the spread
-                       double spreadChance = terrainModifier + weatherModifier / 100;
-                       Random spreadRoll = new Random();
-                       if (spreadRoll.nextInt(100) >= spreadChance) {
-                           neighbour.ignite();
-                           ignitedCells.put(neighbour, new gridPosition(i, j));
-                       }
-                   }
-               }
+            else if (neighbourPos.row > burnerPos.row+1 || neighbourPos.row < burnerPos.row-1) {
+                continue;
+            }
+            else {
+                double spreadChance = calcSpreadChance(burnerPos, neighbourPos, weather);
+                Random spreadRoll = new Random();
+                if (spreadRoll.nextInt(100) >= spreadChance) {
+                    grid[neighbourPos.col][neighbourPos.row].ignite();
+                    ignitedCells.put(neighbourPos,  grid[neighbourPos.col][neighbourPos.row]);
+                }
             }
         }
         return ignitedCells;
     }
 
+    private double calcSpreadChance(gridPosition burnerPos, gridPosition neighbourPos, Weather weather) {
+        double terrainModifier = grid[neighbourPos.col][neighbourPos.row].getTerrain().getSpreadChance();
+
+        // Check if affected by wind
+        double weatherModifier = weather.getHumidity() + weather.getTemperature() + weather.getRainfall()
+                + switch (weather.getWindDir()) {
+            case NORTH -> {
+                if (isInWindDir(neighbourPos.col, neighbourPos.row, burnerPos.col, burnerPos.row-1)) {
+                    yield weather.getWindSpeed();
+                }
+                else yield 0.0;
+            }
+            case NORTH_EAST -> {
+                if (isInWindDir(neighbourPos.col, neighbourPos.row, burnerPos.col+1, burnerPos.row-1)) {
+                    yield weather.getWindSpeed();
+                }
+                else yield 0.0;
+            }
+            case EAST -> {
+                if (isInWindDir(neighbourPos.col, neighbourPos.row, burnerPos.col+1, burnerPos.row)) {
+                    yield weather.getWindSpeed();
+                }
+                else yield 0.0;
+            }
+            case SOUTH_EAST -> {
+                if (isInWindDir(neighbourPos.col, neighbourPos.row, burnerPos.col+1, burnerPos.row+1)) {
+                    yield weather.getWindSpeed();
+                }
+                else yield 0.0;
+            }
+            case SOUTH -> {
+                if (isInWindDir(neighbourPos.col, neighbourPos.row, burnerPos.col, burnerPos.row+1)) {
+                    yield weather.getWindSpeed();
+                }
+                else yield 0.0;
+            }
+            case SOUTH_WEST -> {
+                if (isInWindDir(neighbourPos.col, neighbourPos.row, burnerPos.col-1, burnerPos.row+1)) {
+                    yield weather.getWindSpeed();
+                }
+                else yield 0.0;
+            }
+            case WEST -> {
+                if (isInWindDir(neighbourPos.col, neighbourPos.row, burnerPos.col-1, burnerPos.row)) {
+                    yield weather.getWindSpeed();
+                }
+                else yield 0.0;
+            }
+            case NORTH_WEST -> {
+                if (isInWindDir(neighbourPos.col, neighbourPos.row, burnerPos.col-1, burnerPos.row-1)) {
+                    yield weather.getWindSpeed();
+                }
+                else yield 0.0;
+            }
+        };
+
+        // do the spread
+        return terrainModifier + weatherModifier / 100;
+    }
+
     private boolean isInWindDir(int cellX, int cellY, int windDirX, int windDirY) {
-        if (cellX == windDirX && cellY == windDirY) {
-            return true;
-        }
-        else return false;
+        return cellX == windDirX && cellY == windDirY;
     }
 
     public void startFire(int ignitionPointX, int ignitionPointY) {
         grid[ignitionPointX][ignitionPointY].ignite();
-        burningCells.put(grid[ignitionPointX][ignitionPointY], new gridPosition(ignitionPointX, ignitionPointY));
+        gridPosition ignitionPos = new gridPosition(ignitionPointX, ignitionPointY);
+        burningCells.put(ignitionPos, grid[ignitionPointX][ignitionPointY]);
+        getNeighbours(ignitionPos);
     }
 }

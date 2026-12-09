@@ -18,10 +18,6 @@ public class Cell {
 
     private Terrain terrain;
 
-    public Cell copy() {
-        return new Cell(terrain);
-    }
-
     enum FireState {
         SAFE,
         BURNING,
@@ -41,6 +37,10 @@ public class Cell {
 
     public FireState getFireState() {
         return fireState;
+    }
+
+    public boolean isBurntUp() {
+        return fireState == FireState.BURNT;
     }
 
     public void update() {

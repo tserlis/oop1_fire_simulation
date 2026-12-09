@@ -21,7 +21,7 @@ public class Simulation {
         while (true) {
             grid.drawGrid();
             grid.update(weather);
-            if (grid.isBurntUp()) {
+            if (grid.isFireOut()) {
                 System.out.println("Complete");
                 break;
             }
