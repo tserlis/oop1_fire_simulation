@@ -15,11 +15,13 @@ public class Grid {
     // class for x,y coordinates of grid
     record gridPosition(int row, int col) {}
 
-    // using a hashmap to store burning cells rather than searching entire 2d array for them each tick
     ArrayList<gridPosition> burningPositions = new ArrayList<>();
 
-    // Using a second hashmap to store neighbours of burning cells
-    HashMap<gridPosition, Cell> neighboursToBurningCells = new HashMap<>();
+    ArrayList<gridPosition> neighboursToBurningCells = new ArrayList<>();
+
+    public Grid() {
+        this(10, 10);
+    }
 
     public Grid (int row, int col) {
         this.row = row;
@@ -34,10 +36,6 @@ public class Grid {
         }
     }
 
-    public Grid() {
-        this(10, 10);
-    }
-
     public void drawGrid() {
         for (int i = 0; i < row; i++) {
             for (int j = 0; j < col; j++) {
@@ -45,6 +43,34 @@ public class Grid {
             }
             System.out.println();
         }
+    }
+
+    public void startFire(int ignitionPointX, int ignitionPointY) {
+        grid[ignitionPointX][ignitionPointY].ignite();
+        gridPosition ignitionPos = new gridPosition(ignitionPointX, ignitionPointY);
+        burningPositions.add(ignitionPos);
+        getNeighbours(ignitionPos);
+    }
+
+    // Finds neighbours of a specific burning cell
+    private void getNeighbours(gridPosition pos) {
+        for (int i = pos.col-1; i <= pos.col+1; i++) {
+            if (!(i < 0 || i >= this.col)) {
+                for (int j = pos.row-1;  j <= pos.row+1; j++) {
+                    if (! ((j < 0 || j >= this.row) || (i == pos.col && j == pos.row))) {
+                        gridPosition neighbourPos = new gridPosition(i, j);
+                        if (!burningPositions.contains(neighbourPos)) {
+                            neighboursToBurningCells.add(neighbourPos);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    //Check to end the simulation
+    public boolean isFireOut() {
+        return burningPositions.isEmpty();
     }
 
     public void update(Weather weather) {
@@ -62,57 +88,23 @@ public class Grid {
     }
 
     private ArrayList<gridPosition> spreadFire(gridPosition burnerPos, Weather weather) {
-
-        return null;
-    }
-
-    private HashMap<gridPosition, Cell> spreadToNeighbours(gridPosition burnerPos, Weather weather) {
-        HashMap<gridPosition, Cell> ignitedCells = new HashMap<>(); //to store newly ignited cells
-        for (Map.Entry<gridPosition, Cell> entry : neighboursToBurningCells.entrySet()) {
-            gridPosition neighbourPos = entry.getKey();
+        ArrayList<gridPosition> ignitedCells = new ArrayList<>();
+        for (gridPosition neighbourPos : neighboursToBurningCells) {
             // Check that this neighbour is nearby
-            if (neighbourPos.col > burnerPos.col+1 || neighbourPos.col < burnerPos.col-1) {
-                continue;
-            }
-            else if (neighbourPos.row > burnerPos.row+1 || neighbourPos.row < burnerPos.row-1) {
-                continue;
-            }
-            else {
+            if (neighbourPos.col <= burnerPos.col + 1 && neighbourPos.col >= burnerPos.col-1 &&
+                    neighbourPos.row <= burnerPos.row+1 && neighbourPos.row >= burnerPos.row-1)
+            {
                 double spreadChance = calcSpreadChance(burnerPos, neighbourPos, weather);
                 Random spreadRoll = new Random();
                 if (spreadRoll.nextInt(100) >= spreadChance) {
                     grid[neighbourPos.col][neighbourPos.row].ignite();
-                    ignitedCells.put(neighbourPos,  grid[neighbourPos.col][neighbourPos.row]);
+                    ignitedCells.add(neighbourPos);
+                    neighboursToBurningCells.remove(neighbourPos);
+                    getNeighbours(neighbourPos);
                 }
             }
         }
         return ignitedCells;
-    }
-
-
-    private HashMap<gridPosition, Cell> copyBurningCellsMap() {
-        HashMap<gridPosition, Cell> newBurningCells = new HashMap<>();
-        for (Map.Entry<gridPosition, Cell> entry : burningCells.entrySet()) {
-            Cell cell = entry.getValue();
-            gridPosition pos = entry.getKey();
-            newBurningCells.put(pos, cell);
-        }
-        return newBurningCells;
-    }
-
-    private void getNeighbours(gridPosition pos) {
-        for (int i = pos.col-1; i <= pos.col+1; i++) {
-            if (!(i < 0 || i >= this.col)) {
-                for (int j = pos.row-1;  j <= pos.row+1; j++) {
-                    if (! ((j < 0 || j >= this.row) || (i == pos.col && j == pos.row))) {
-                        gridPosition neighbourPos = new gridPosition(i, j);
-                        if (!burningCells.containsKey(neighbourPos)) {
-                            neighboursToBurningCells.put(neighbourPos, grid[i][j]);
-                        }
-                    }
-                }
-            }
-        }
     }
 
     private double calcSpreadChance(gridPosition burnerPos, gridPosition neighbourPos, Weather weather) {
@@ -177,17 +169,5 @@ public class Grid {
 
     private boolean isInWindDir(int cellX, int cellY, int windDirX, int windDirY) {
         return cellX == windDirX && cellY == windDirY;
-    }
-
-    public void startFire(int ignitionPointX, int ignitionPointY) {
-        grid[ignitionPointX][ignitionPointY].ignite();
-        gridPosition ignitionPos = new gridPosition(ignitionPointX, ignitionPointY);
-        burningPositions.add(ignitionPos);
-        getNeighbours(ignitionPos);
-    }
-
-    //Check to end the simulation
-    public boolean isFireOut() {
-        return burningPositions.isEmpty();
     }
 }
