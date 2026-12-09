@@ -3,14 +3,12 @@ package ie.tus.firesim.simulation;
 import ie.tus.firesim.simulation.terrain.*;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Random;
 
 public class Grid {
 
     int row, col;
-    private Cell[][] grid;
+    private final Cell[][] grid;
 
     // class for x,y coordinates of grid
     record gridPosition(int row, int col) {}
@@ -19,16 +17,16 @@ public class Grid {
 
     ArrayList<gridPosition> neighboursToBurningCells = new ArrayList<>();
 
-    public Grid() {
-        this(10, 10);
-    }
+    Weather weather;
 
-    public Grid (int row, int col) {
+    public Grid (int row, int col, Weather weather) {
         this.row = row;
         this.col = col;
         grid = new Cell[row][col];
+        this.weather = weather;
 
-        //TODO: INITALIZE ALL CELLS PROPERLY USING USER CHOSEN TERRAIN
+
+        //TODO: INITIALIZE ALL CELLS PROPERLY USING USER CHOSEN TERRAIN
         for (int i = 0; i < row; i++) {
             for (int j = 0; j < col; j++) {
                 grid[i][j] = new Cell(new Forest());
@@ -73,11 +71,11 @@ public class Grid {
         return burningPositions.isEmpty();
     }
 
-    public void update(Weather weather) {
+    public void update() {
         ArrayList<gridPosition> newBurningPositions = new ArrayList<>(burningPositions);
         ArrayList<gridPosition> burntUpCells = new ArrayList<>();
         for (gridPosition pos : burningPositions) {
-            newBurningPositions.addAll(spreadFire(pos, weather));
+            newBurningPositions.addAll(spreadFire(pos));
             grid[pos.col][pos.row].update();
             if (grid[pos.col][pos.row].isBurntUp()) {
                 burntUpCells.add(pos);
@@ -87,27 +85,32 @@ public class Grid {
         burningPositions.removeAll(burntUpCells);
     }
 
-    private ArrayList<gridPosition> spreadFire(gridPosition burnerPos, Weather weather) {
+    private ArrayList<gridPosition> spreadFire(gridPosition burnerPos) {
         ArrayList<gridPosition> ignitedCells = new ArrayList<>();
+        // Roll for spread to each neighbour
         for (gridPosition neighbourPos : neighboursToBurningCells) {
             // Check that this neighbour is nearby
             if (neighbourPos.col <= burnerPos.col + 1 && neighbourPos.col >= burnerPos.col-1 &&
                     neighbourPos.row <= burnerPos.row+1 && neighbourPos.row >= burnerPos.row-1)
             {
-                double spreadChance = calcSpreadChance(burnerPos, neighbourPos, weather);
+                double spreadChance = calcSpreadChance(burnerPos, neighbourPos);
                 Random spreadRoll = new Random();
                 if (spreadRoll.nextInt(100) >= spreadChance) {
                     grid[neighbourPos.col][neighbourPos.row].ignite();
                     ignitedCells.add(neighbourPos);
-                    neighboursToBurningCells.remove(neighbourPos);
-                    getNeighbours(neighbourPos);
                 }
             }
+        }
+
+        // remove any neighbours which are now burning
+        for (gridPosition ignitedCell : ignitedCells) {
+            neighboursToBurningCells.remove(ignitedCell);
+            getNeighbours(ignitedCell);
         }
         return ignitedCells;
     }
 
-    private double calcSpreadChance(gridPosition burnerPos, gridPosition neighbourPos, Weather weather) {
+    private double calcSpreadChance(gridPosition burnerPos, gridPosition neighbourPos) {
         double terrainModifier = grid[neighbourPos.col][neighbourPos.row].getTerrain().getSpreadChance();
 
         // Check if affected by wind
