@@ -42,7 +42,12 @@ public class Simulation {
         double rainfall = input.nextDouble();
         Weather weather = new Weather(windSpeed, temp, humidity, rainfall, windDir);
         Grid grid = new Grid(size, size, weather);
-        grid.startFire(x, y);
+        try {
+            grid.startFire(x, y);
+        }
+        catch (InvalidIgnitionPoint e) {
+            System.out.println("Invalid Ignition Point!");
+        }
 
         while (true) {
             grid.drawGrid();
