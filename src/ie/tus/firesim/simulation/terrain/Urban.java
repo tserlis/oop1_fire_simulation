@@ -1,6 +1,6 @@
 package ie.tus.firesim.simulation.terrain;
 
-public class Urban extends Terrain {
+public class Urban extends Terrain implements Flammable {
 
     public Urban() {
         this.name = "Urban";

@@ -95,7 +95,7 @@ public class Grid {
             {
                 double spreadChance = calcSpreadChance(burnerPos, neighbourPos);
                 Random spreadRoll = new Random();
-                if (spreadRoll.nextInt(100) >= spreadChance) {
+                if (spreadRoll.nextDouble() < spreadChance) {
                     grid[neighbourPos.col][neighbourPos.row].ignite();
                     ignitedCells.add(neighbourPos);
                 }
@@ -111,6 +111,36 @@ public class Grid {
     }
 
     private double calcSpreadChance(gridPosition burnerPos, gridPosition neighbourPos) {
+        Terrain terrain = grid[neighbourPos.row][neighbourPos.col].getTerrain();
+        if (terrain instanceof Flammable) {
+            double baseChance = terrain.getSpreadChance() / 10;
+
+            // Multiply base chance by weather modifiers
+            // Humidity and rainfall reduce
+            double humidityMod = 1 - weather.getHumidity()/100;
+
+            double rainfallMod = 1 - Math.min(weather.getRainfall()/50, 1);
+            // temperate increases
+            double tempMod = 1 - ((15 - weather.getTemperature())/100);
+
+            // If downwind, chance increases, upwind chance decreases
+            double windAlignment = weather.getWindDir().alignmentWith(neighbourPos.row - burnerPos.row,
+                                                                        neighbourPos.col - burnerPos.col);
+            double windStrength = Math.min(weather.getWindSpeed() / 60, 1.0);
+
+            double windMod = 1 + windAlignment * windStrength;
+
+            // clamp result to 0-1 and return
+            return Math.clamp(baseChance * humidityMod * rainfallMod * tempMod * windMod * windStrength, 0.0, 1.0);
+
+        }
+        // Terrain is not flammable (water or ash)
+        else {
+            return 0.0;
+        }
+    }
+
+    private double _calcSpreadChance(gridPosition burnerPos, gridPosition neighbourPos) {
         double terrainModifier = grid[neighbourPos.col][neighbourPos.row].getTerrain().getSpreadChance();
 
         // Check if affected by wind
