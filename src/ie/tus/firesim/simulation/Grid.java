@@ -18,17 +18,16 @@ public class Grid {
 
     Weather weather;
 
-    public Grid (int row, int col, Weather weather) {
+    public Grid (int row, int col, Weather weather, Terrain terrain) {
         this.row = row;
         this.col = col;
         grid = new Cell[row][col];
         this.weather = weather;
 
 
-        //TODO: INITIALIZE ALL CELLS PROPERLY USING USER CHOSEN TERRAIN
         for (int i = 0; i < row; i++) {
             for (int j = 0; j < col; j++) {
-                grid[i][j] = new Cell(new Forest());
+                grid[i][j] = new Cell(terrain);
             }
         }
     }

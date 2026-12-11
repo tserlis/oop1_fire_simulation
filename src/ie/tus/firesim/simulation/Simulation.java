@@ -1,5 +1,7 @@
 package ie.tus.firesim.simulation;
 
+import ie.tus.firesim.simulation.terrain.*;
+
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
@@ -51,10 +53,22 @@ public class Simulation {
                 };
                 System.out.println("What is the rainfall (in mm)?");
                 double rainfall = input.nextDouble();
+                Weather weather = new Weather(windSpeed, temp, humidity, rainfall, windDir);
+
+                // Set up Terrain
+                System.out.println("Choose type of terrain: (A)sh, (G)rassland, (F)orest, (U)rban, (W)ater: ");
+                char terrainChoice = input.next().charAt(0);
+                Terrain terrain = switch(terrainChoice) {
+                    case 'A' -> new Ash();
+                    case 'G' -> new Grassland();
+                    case 'F' -> new Forest();
+                    case 'U' -> new Urban();
+                    case 'W' -> new Water();
+                    default -> throw new IllegalArgumentException("Not a type of terrain! Try again");
+                };
                 input.nextLine();   //clear buffer
 
-            Weather weather = new Weather(windSpeed, temp, humidity, rainfall, windDir);
-            grid = new Grid(size, size, weather);
+            grid = new Grid(size, size, weather, terrain);
             grid.startFire(x, y);
             gridConstructed = true;
             }
@@ -76,7 +90,7 @@ public class Simulation {
                 System.out.println("Complete");
                 break;
             }
-            System.out.println("Type 'N' to start next tick...");
+            System.out.println("Press Enter to start next tick...");
             input.nextLine();
             grid.update();
         }

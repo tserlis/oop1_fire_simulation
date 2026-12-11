@@ -2,7 +2,7 @@ package ie.tus.firesim.simulation;
 
 public final class Weather {
 
-    private final double WindSpeed, temperature, humidity, rainfall;
+    private final double windSpeed, temperature, humidity, rainfall;
     private final WindDir windDir;
 
     public Weather(double windSpeed, double temperature, double humidity, double rainfall, WindDir windDir) throws
@@ -10,7 +10,7 @@ public final class Weather {
         if (humidity < 0 || rainfall < 0 || windDir == null || humidity > 100) {
             throw new IllegalArgumentException();
         }
-        this.WindSpeed = windSpeed;
+        this.windSpeed = windSpeed;
         this.temperature = temperature;
         this.humidity = humidity;
         this.rainfall = rainfall;
@@ -18,7 +18,7 @@ public final class Weather {
     }
 
      double getWindSpeed() {
-        return WindSpeed;
+        return windSpeed;
     }
      double getTemperature() {
         return temperature;
