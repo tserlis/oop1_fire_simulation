@@ -34,12 +34,14 @@ public class Grid {
     }
 
     public void drawGrid() {
+        StringBuilder sb = new StringBuilder();
         for (int i = 0; i < row; i++) {
             for (int j = 0; j < col; j++) {
-                System.out.print(grid[i][j].toString() + " ");
+                sb.append(grid[i][j].toString());
             }
-            System.out.println();
+            sb.append("\n");
         }
+        System.out.println(sb.toString());
     }
 
     public void startFire(int row, int col) throws InvalidIgnitionPoint {
