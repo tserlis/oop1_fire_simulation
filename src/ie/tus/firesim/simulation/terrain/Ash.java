@@ -8,14 +8,4 @@ public final class Ash extends Terrain {
         this.burnSpeed = 0;
     }
 
-    @Override
-    public boolean canBurn() {
-        return false;
-    }
-
-    @Override
-    public double getSpreadChance() {
-        return 0;
-
-    }
 }

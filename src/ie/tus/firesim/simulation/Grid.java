@@ -113,8 +113,8 @@ public class Grid {
 
     private double calcSpreadChance(gridPosition burnerPos, gridPosition neighbourPos) {
         Terrain terrain = grid[neighbourPos.row][neighbourPos.col].getTerrain();
-        if (terrain instanceof Flammable) {
-            double baseChance = terrain.getSpreadChance() / 100;
+        if (terrain instanceof Flammable f) {
+            double baseChance = f.getSpreadChance() / 100;
 
             // Multiply base chance by weather modifiers
             // Humidity and rainfall reduce

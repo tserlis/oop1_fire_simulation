@@ -8,12 +8,6 @@ public final class Forest extends Terrain implements Flammable {
         this.burnSpeed = 10;
     }
 
-
-    @Override
-    public boolean canBurn() {
-        return true;
-    }
-
     @Override
     public double getSpreadChance() {
         return 90;

@@ -8,10 +8,6 @@ public final class Urban extends Terrain implements Flammable {
         this.burnSpeed = 2;
     }
 
-    @Override
-    public boolean canBurn() {
-        return true;
-    }
 
     @Override
     public double getSpreadChance() {

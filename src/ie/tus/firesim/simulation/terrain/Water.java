@@ -7,10 +7,6 @@ public final class Water extends Terrain {
         this.fuel = 0;
         this.burnSpeed = 0;
     }
-    @Override
-    public boolean canBurn() {
-        return false;
-    }
 
     @Override
     public double getSpreadChance() {

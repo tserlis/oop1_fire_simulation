@@ -8,10 +8,6 @@ public final class Grassland extends Terrain implements Flammable{
         this.burnSpeed = 6;
     }
 
-    @Override
-    public boolean canBurn() {
-        return true;
-    }
 
     @Override
     public double getSpreadChance() {
