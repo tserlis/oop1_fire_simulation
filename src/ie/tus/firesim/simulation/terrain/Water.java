@@ -1,6 +1,6 @@
 package ie.tus.firesim.simulation.terrain;
 
-public class Water extends Terrain {
+public final class Water extends Terrain {
 
     public Water() {
         this.name = "Water";
