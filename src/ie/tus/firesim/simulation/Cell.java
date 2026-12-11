@@ -62,6 +62,7 @@ public class Cell {
         if  (fireState == FireState.BURNING) {
             return "B";
         }
+        /*
         return switch (terrain.toString()) {
             case "Forest" -> "F";
             case "Grassland" -> "G";
@@ -69,6 +70,17 @@ public class Cell {
             case "Water" -> "W";
             case "Ash" -> "A";
             default -> throw new IllegalStateException("Unexpected value: " + terrain.toString()); //TODO: REPLACE WITH CUSTOM EXCEPTION
+        }; OLD METHOD --> USING STRINGS HERE HAS PROBLEMS; what if string is different in the constructor? requires default
+
+        */
+        // new method uses pattern matching to check object type, cleaner and doesn't rely on accurate string representation
+        // or need a default case
+        return switch (terrain) {
+            case Forest f -> "F";
+            case Grassland g -> "G";
+            case Urban u -> "U";
+            case Water w -> "W";
+            case Ash a -> "A";
         };
     }
 
