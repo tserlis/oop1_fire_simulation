@@ -6,6 +6,7 @@ public final class Grassland extends Terrain implements Flammable{
         super("Grassland", 40, 6);
     }
 
+    @Override
     public Grassland copy() {
         return new Grassland();
     }

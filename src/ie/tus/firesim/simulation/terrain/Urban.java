@@ -6,6 +6,7 @@ public final class Urban extends Terrain implements Flammable {
         super("Urban", 85, 2);
     }
 
+    @Override
     public Urban copy() {
         return new Urban();
     }

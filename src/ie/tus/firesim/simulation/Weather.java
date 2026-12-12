@@ -39,7 +39,7 @@ public final class Weather {
           case double speed when speed < 1  -> "Calm";
           case double speed when speed < 50 -> "Breeze";
           case double speed when speed < 89 -> "Gale";
-          case double speed                 -> "Storm";   //anything above 89 is classed as a storm
+          case double speed                 -> "Storm";   //anything above 88 is classed as a storm
         };
     }
 

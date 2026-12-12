@@ -91,6 +91,8 @@ public class Simulation {
                 break;
             }
             System.out.println("Wind speed: " + grid.getWeather().getWindLabel());
+            int numOfBurningCells = grid.getBurningPositions().size();
+            System.out.println("Burning Cells: " + numOfBurningCells);
             System.out.println("Press Enter to start next tick...");
             input.nextLine();
             grid.update();

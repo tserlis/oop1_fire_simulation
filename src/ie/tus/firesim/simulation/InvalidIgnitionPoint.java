@@ -8,4 +8,9 @@ public class InvalidIgnitionPoint extends Exception {
     public InvalidIgnitionPoint() {
         this("Invalid Ignition Point");
     }
+
+    @Override
+    public String getMessage() {
+        return "Invalid Ignition Point: " + super.getMessage();
+    }
 }
