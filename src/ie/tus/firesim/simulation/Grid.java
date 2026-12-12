@@ -7,20 +7,21 @@ import java.util.Random;
 
 public class Grid {
 
-    int row, col;
+    private final int ROW;
+    private final int COL;
     private final Cell[][] grid;
 
     // class for x,y coordinates of grid
     record gridPosition(int row, int col) {}
-    Random spreadRoll = new Random();
+    private Random spreadRoll = new Random();
 
-    ArrayList<gridPosition> burningPositions = new ArrayList<>();
+    private ArrayList<gridPosition> burningPositions = new ArrayList<>();
 
-    Weather weather;
+    private Weather weather;
 
     public Grid (int row, int col, Weather weather, Terrain terrain) {
-        this.row = row;
-        this.col = col;
+        this.ROW = row;
+        this.COL = col;
         grid = new Cell[row][col];
         this.weather = weather;
 
@@ -34,8 +35,8 @@ public class Grid {
 
     public void drawGrid() {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < row; i++) {
-            for (int j = 0; j < col; j++) {
+        for (int i = 0; i < ROW; i++) {
+            for (int j = 0; j < COL; j++) {
                 sb.append(grid[i][j].toString());
             }
             sb.append("\n");
@@ -45,7 +46,7 @@ public class Grid {
 
     public void startFire(int row, int col) throws InvalidIgnitionPoint {
         // Check if given coordinates are in-bounds for the grid
-        if (row < 0 || col < 0 || row >= this.row || col >= this.col) {
+        if (row < 0 || col < 0 || row >= this.ROW || col >= this.COL) {
             throw new InvalidIgnitionPoint("Invalid coordinates given");
         }
         // Check that chosen position is flammable
@@ -63,9 +64,9 @@ public class Grid {
     private ArrayList<gridPosition> getNeighbours(gridPosition pos) {
         ArrayList<gridPosition> neighbours = new ArrayList<>();
         for (int i = pos.row-1; i <= pos.row+1; i++) {
-            if (!(i < 0 || i >= this.row)) {
+            if (!(i < 0 || i >= this.ROW)) {
                 for (int j = pos.col-1;  j <= pos.col+1; j++) {
-                    if (! ((j < 0 || j >= this.col) || (i == pos.row && j == pos.col))) {
+                    if (! ((j < 0 || j >= this.COL) || (i == pos.row && j == pos.col))) {
                         gridPosition neighbourPos = new gridPosition(i, j);
                         neighbours.add(neighbourPos);
                     }
