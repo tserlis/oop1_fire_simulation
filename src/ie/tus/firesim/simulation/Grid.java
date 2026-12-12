@@ -13,6 +13,10 @@ public class Grid {
     private final int COL;
     private final Cell[][] grid;
 
+    public Weather getWeather() {
+        return weather;
+    }
+
     // class for x,y coordinates of grid
     record gridPosition(int row, int col) {}
     private Random spreadRoll = new Random();

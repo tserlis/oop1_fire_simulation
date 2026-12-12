@@ -90,6 +90,7 @@ public class Simulation {
                 System.out.println("Complete");
                 break;
             }
+            System.out.println("Wind speed: " + grid.getWeather().getWindLabel());
             System.out.println("Press Enter to start next tick...");
             input.nextLine();
             grid.update();

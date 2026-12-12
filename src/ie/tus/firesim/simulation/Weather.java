@@ -33,4 +33,14 @@ public final class Weather {
         return windDir;
     }
 
+    //primitive type patterns in switch, Java 27 preview (JEP 532)
+    public String getWindLabel() {
+        return switch(this.windSpeed) {
+          case double speed when speed < 1  -> "Calm";
+          case double speed when speed < 50 -> "Breeze";
+          case double speed when speed < 89 -> "Gale";
+          case double speed                 -> "Storm";   //anything above 89 is classed as a storm
+        };
+    }
+
 }
