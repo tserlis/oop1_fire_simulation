@@ -9,6 +9,7 @@ public class InvalidIgnitionPoint extends Exception {
         this("Invalid Ignition Point");
     }
 
+    //Method overriding, uses super. and solves issue with inaccurate exception mssgs in simulation class
     @Override
     public String getMessage() {
         return "Invalid Ignition Point: " + super.getMessage();

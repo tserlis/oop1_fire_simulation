@@ -77,7 +77,7 @@ public class Simulation {
                 input.nextLine();
             }
             catch (InvalidIgnitionPoint e) {
-                System.out.println("Invalid Ignition Point!");
+                System.out.println(e.getMessage());
             }
             catch (IllegalArgumentException e) {
                 System.out.println(e.getMessage());
