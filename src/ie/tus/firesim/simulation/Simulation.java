@@ -16,7 +16,7 @@ public class Simulation {
                 ", set up weather conditions, and then start and watch the spread of a fire across it.");
 
         boolean gridConstructed = false;
-        Scanner input = new Scanner(System.in);
+        var input = new Scanner(System.in);
         Grid grid = null;
         while (!gridConstructed) {
             try {
@@ -53,7 +53,7 @@ public class Simulation {
                 };
                 System.out.println("What is the rainfall (in mm)?");
                 double rainfall = input.nextDouble();
-                Weather weather = new Weather(windSpeed, temp, humidity, rainfall, windDir);
+                var weather = new Weather(windSpeed, temp, humidity, rainfall, windDir);
 
                 // Set up Terrain
                 System.out.println("Choose type of terrain: (A)sh, (G)rassland, (F)orest, (U)rban, (W)ater: ");

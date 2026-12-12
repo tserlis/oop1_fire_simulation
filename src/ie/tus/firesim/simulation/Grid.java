@@ -3,6 +3,8 @@ package ie.tus.firesim.simulation;
 import ie.tus.firesim.simulation.terrain.*;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 
 public class Grid {
@@ -139,6 +141,11 @@ public class Grid {
         else {
             return 0.0;
         }
+    }
+
+    // An example of defensive copy getter --- used to display num of cells burning each tick in simulation main method
+    public List getBurningPositions() {
+        return List.copyOf(burningPositions);
     }
 
 }
