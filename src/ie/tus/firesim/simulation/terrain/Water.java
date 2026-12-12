@@ -9,7 +9,7 @@ public final class Water extends Terrain {
     }
 
     @Override
-    public double getSpreadChance() {
-        return 0;
+    public Water copy() {
+        return new Water();
     }
 }

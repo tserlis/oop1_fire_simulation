@@ -19,6 +19,8 @@ public sealed abstract class Terrain permits Ash, Urban, Water, Grassland, Fores
         return fuel;
     }
 
+    public abstract Terrain copy();
+
 
     @Override
     public String toString() {

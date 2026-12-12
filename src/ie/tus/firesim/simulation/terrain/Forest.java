@@ -9,6 +9,11 @@ public final class Forest extends Terrain implements Flammable {
     }
 
     @Override
+    public Forest copy() {
+        return new Forest();
+    }
+
+    @Override
     public double getSpreadChance() {
         return 90;
     }

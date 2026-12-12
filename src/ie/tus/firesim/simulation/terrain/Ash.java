@@ -8,4 +8,9 @@ public final class Ash extends Terrain {
         this.burnSpeed = 0;
     }
 
+    @Override
+    public Ash copy() {
+        return new Ash();
+    }
+
 }
