@@ -8,7 +8,7 @@ public final class Weather {
     public Weather(double windSpeed, double temperature, double humidity, double rainfall, WindDir windDir) throws
             IllegalArgumentException {
         if (humidity < 0 || rainfall < 0 || windDir == null || humidity > 100) {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Invalid weather creation variables");
         }
         this.windSpeed = windSpeed;
         this.temperature = temperature;
