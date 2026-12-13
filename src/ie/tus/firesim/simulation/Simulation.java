@@ -3,18 +3,16 @@ package ie.tus.firesim.simulation;
 import ie.tus.firesim.simulation.terrain.*;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
-import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class Simulation {
 
     private static Scanner input = new Scanner(System.in);
 
-    private static Grid grid;
+    private Grid grid;
 
     static void main() {
         //Display welcome message
@@ -53,13 +51,15 @@ public class Simulation {
         ArrayList<Terrain> terrains = createTerrains();
 
         // Grid constructor, e.g. of method reference
-        grid = new Grid(size, weather, terrains.toArray(Terrain[]::new));
+        Grid grid = new Grid(size, weather, terrains.toArray(Terrain[]::new));
 
+        grid.drawGrid();
         // Select ignition point
         ArrayList<GridPosition> ignitionPoints = getIgnitionPoints((r,c) ->
-                        r >= 0 && r < grid.getRowSize()
-                        && c >= 0 && c < grid.getColSize(),
+                        r >= 0 && r < size
+                        && c >= 0 && c < size,
                         (r, c) -> grid.getCell(r, c).getTerrain() instanceof Flammable);
+        //size above here can be effectively final e.g. for report
 
         grid.startFire(ignitionPoints.toArray(GridPosition[]::new));
 
@@ -165,7 +165,6 @@ public class Simulation {
         SelectIgnitionPoints:
         while (true) {
             try {
-                grid.drawGrid();
                 System.out.println("Select your ignition point\nUse space separated integers for [row] [column] ");
                 String line = input.nextLine().trim();
                 String[] coords = line.split("\\s+");
@@ -189,9 +188,9 @@ public class Simulation {
                         System.out.printf("Ignition point: %d, %d\nWould you like to add more? Y/N%n", ignitionPoint.row(),
                                 ignitionPoint.col());
                         line = input.nextLine().trim();
-                        if (line.toUpperCase().matches("N")) {
+                        if (line.equalsIgnoreCase("N")) {
                             break SelectIgnitionPoints;
-                        } else if (line.toUpperCase().matches("Y")) {
+                        } else if (line.equalsIgnoreCase("Y")) {
                             break; //Just break from inner loop
                         } else {
                             System.out.println("Invalid choice, try again!");

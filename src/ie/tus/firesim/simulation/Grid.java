@@ -132,25 +132,11 @@ public class Grid {
     private double calcSpreadChance(GridPosition burnerPos, GridPosition neighbourPos) {
         Terrain terrain = grid[neighbourPos.row()][neighbourPos.col()].getTerrain();
         if (terrain instanceof Flammable f) {
-            double baseChance = f.getSpreadChance() / 100;
-
-            // Multiply base chance by weather modifiers
-            // Humidity and rainfall reduce
-            double humidityMod = 1 - weather.getHumidity()/100;
-
-            double rainfallMod = 1 - Math.min(weather.getRainfall()/50, 1);
-            // temperature increases
-            double tempMod = 1 - ((15 - weather.getTemperature())/100);
-
             // If downwind, chance increases, upwind chance decreases
             double windAlignment = weather.getWindDir().alignmentWith(neighbourPos.row() - burnerPos.row(),
-                                                                        neighbourPos.col() - burnerPos.col());
-            double windStrength = Math.min(weather.getWindSpeed() / 60, 1.0);
+                    neighbourPos.col() - burnerPos.col());
 
-            double windMod = 1 + windAlignment * windStrength;
-
-            // clamp result to 0-1 and return
-            return Math.clamp(baseChance * humidityMod * rainfallMod * tempMod * windMod, 0.0, 1.0);
+            return f.getWeatherAdjustedSpreadChance(weather, windAlignment);
 
         }
         // Terrain is not flammable (water or ash)

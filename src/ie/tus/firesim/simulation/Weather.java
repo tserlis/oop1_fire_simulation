@@ -17,16 +17,16 @@ public final class Weather {
         this.windDir = windDir;
     }
 
-     double getWindSpeed() {
+     public double getWindSpeed() {
         return windSpeed;
     }
-     double getTemperature() {
+     public double getTemperature() {
         return temperature;
     }
-     double getHumidity() {
+     public double getHumidity() {
         return humidity;
     }
-     double getRainfall() {
+     public double getRainfall() {
         return rainfall;
     }
      WindDir getWindDir() {
