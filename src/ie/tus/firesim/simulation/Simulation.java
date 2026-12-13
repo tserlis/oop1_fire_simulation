@@ -4,6 +4,7 @@ import ie.tus.firesim.simulation.terrain.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 import java.util.InputMismatchException;
@@ -12,6 +13,8 @@ import java.util.Scanner;
 public class Simulation {
 
     private static Scanner input = new Scanner(System.in);
+
+    private static Grid grid;
 
     static void main() {
         //Display welcome message
@@ -47,29 +50,19 @@ public class Simulation {
                 rf -> rf >= 0);
         var weather = new Weather(windSpeed, temp, humidity, rainfall, windDir);
 
-        //Terrain creation
-        ArrayList<Terrain> terrains = new ArrayList<>();
-        while (true) {
-            try {
-                System.out.println("Now it's time to create our terrain!\nChoose Terrain types\nAvailable options are: ");
-                System.out.println(TerrainTypes.options());
-                System.out.println("Choose your terrain types separated by spaces (e.g. F G W)");
-                String[] chosenTerrainTypes = input.nextLine().split(" ");
-                for (String s : chosenTerrainTypes) {
-                    terrains.add(TerrainTypes.fromCode(s).create());
-                }
-                if (terrains.isEmpty()) {
-                    throw new IllegalArgumentException("You must choose at least one Terrain type.");
-                }
-                break;
-            }
-            catch (IllegalArgumentException e) {
-                System.out.println(e.getMessage());
-            }
-        }
+        ArrayList<Terrain> terrains = createTerrains();
 
         // Grid constructor, e.g. of method reference
-        Grid grid = new Grid(size, weather, terrains.toArray(Terrain[]::new));
+        grid = new Grid(size, weather, terrains.toArray(Terrain[]::new));
+
+        // Select ignition point
+        ArrayList<int[]> ignitionPoints = getIgnitionPoints((r,c) ->
+                        r >= 0 && r <= grid.getRowSize()
+                        && c >= 0 && c <= grid.getColSize(),
+                        (r, c) -> grid.getCell(r, c).getTerrain() instanceof Flammable);
+
+
+
 
     }
 
@@ -113,6 +106,90 @@ public class Simulation {
                 System.out.println("Please enter a number!");
             }
         }
+    }
+
+    private static ArrayList<Terrain> createTerrains() {
+        ArrayList<Terrain> terrains = new ArrayList<>();
+        while (true) {
+            try {
+                System.out.println("Now it's time to create our terrain!\nChoose Terrain types\nAvailable options are: ");
+                System.out.println(TerrainTypes.options());
+                System.out.println("Choose your terrain types separated by spaces (e.g. F G W)\n" +
+                        "Repeat a type to make it more common");
+                String line = input.nextLine();
+                if (line.isBlank()) {
+                    throw new IllegalArgumentException("You must choose at least one Terrain type.");
+                }
+                String[] chosenTerrainTypes = line.trim().split("\\s+");
+                for (String s : chosenTerrainTypes) {
+                    terrains.add(TerrainTypes.fromCode(s).create());
+                }
+                boolean isFlammableTerrainPresent = false;
+                //Check there is burnable terrain present
+                for (Terrain terrain : terrains) {
+                    if (terrain instanceof Flammable) {
+                        isFlammableTerrainPresent = true;
+                        break;
+                    }
+                }
+                if (!isFlammableTerrainPresent) {
+                    throw new IllegalArgumentException("No flammable terrain present" +
+                            "\nThere must be at least one type of flammable terrain!");
+                }
+                break;
+            }
+            catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+                terrains.clear();   //remove any leftover terrains
+            }
+        }
+        return terrains;
+    }
+
+    private static ArrayList<int[]> getIgnitionPoints(BiPredicate<Integer, Integer> areValidCoords,
+                                                      BiPredicate<Integer, Integer> isFlammableCell) {
+        ArrayList<int[]> ignitionPoints = new ArrayList<>();
+        SelectIgnitionPoints:
+        while (true) {
+            try {
+                grid.drawGrid();
+                System.out.println("Select your ignition point\nUse space separated integers for [row] [column] ");
+                String line = input.nextLine().trim();
+                String[] coords = line.split("\\s+");
+
+                int[] ignitionPoint = {Integer.parseInt(coords[0]), Integer.parseInt(coords[1])};
+                if (!areValidCoords.test(ignitionPoint[0], ignitionPoint[1])) {
+                    throw new InvalidIgnitionPoint("Coordinates must be a position on the grid");
+                }
+                else if (!isFlammableCell.test(ignitionPoint[0], ignitionPoint[1])) {
+                    throw new InvalidIgnitionPoint("Chosen cell must be flammable!");
+                }
+                else if (ignitionPoints.contains(ignitionPoint)) {
+                    throw new InvalidIgnitionPoint("Ignition point already exists!");
+                }
+                else {
+                    ignitionPoints.add(ignitionPoint);
+                    while (true) {
+                        System.out.printf("Ignition point: %d, %d\nWould you like to add more? Y/N%n", ignitionPoint[0],
+                                ignitionPoint[1]);
+                        line = input.nextLine().trim();
+                        if (line.toUpperCase().matches("N")) {
+                            break SelectIgnitionPoints;
+                        } else if (line.toUpperCase().matches("Y")) {
+                            break; //Just break from inner loop
+                        } else {
+                            System.out.println("Invalid choice, try again!");
+                        }
+                    }
+
+                }
+
+            } catch (NumberFormatException | InvalidIgnitionPoint e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        return ignitionPoints;
     }
 
 }

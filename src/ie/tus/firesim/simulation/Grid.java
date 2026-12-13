@@ -16,6 +16,18 @@ public class Grid {
         return weather;
     }
 
+    public int getRowSize() {
+        return row;
+    }
+
+    public int getColSize() {
+        return col;
+    }
+
+    public Cell getCell(int x, int y) {
+        return grid[x][y];
+    }
+
     // class for x,y coordinates of grid
     record gridPosition(int row, int col) {}
     private Random random = new Random();
@@ -44,7 +56,14 @@ public class Grid {
 
     public void drawGrid() {
         StringBuilder sb = new StringBuilder();
+        sb.append("Grid: \n");
+        //Number the columns
+        sb.append("  ");
+        for (int i = 0; i < col; i++) {
+            sb.append(i).append(" ");
+        }
         for (int i = 0; i < row; i++) {
+            sb.append(i).append(" ");
             for (int j = 0; j < col; j++) {
                 sb.append(grid[i][j].toString());
             }
