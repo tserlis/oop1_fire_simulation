@@ -18,24 +18,28 @@ public class Grid {
 
     // class for x,y coordinates of grid
     record gridPosition(int row, int col) {}
-    private Random spreadRoll = new Random();
+    private Random random = new Random();
 
     private ArrayList<gridPosition> burningPositions = new ArrayList<>();
 
     private Weather weather;
 
-    public Grid (int row, int col, Weather weather, Terrain terrain) {
+    //Grid constructor: e.g. of constructor chaining, overloading, and varargs
+    public Grid(int row, int col, Weather weather, Terrain... terrains) {
         this.row = row;
         this.col = col;
-        grid = new Cell[row][col];
         this.weather = weather;
-
+        this.grid = new Cell[row][col];
 
         for (int i = 0; i < row; i++) {
             for (int j = 0; j < col; j++) {
-                grid[i][j] = new Cell(terrain.copy());
+                grid[i][j] = new Cell(terrains[random.nextInt(terrains.length)].copy());
             }
         }
+    }
+
+    public Grid(int size, Weather weather, Terrain... terrains) {
+        this(size, size, weather, terrains);
     }
 
     public void drawGrid() {
@@ -107,7 +111,7 @@ public class Grid {
             //Check that neighbour isn't already burning or burnt up
             if (grid[neighbourPos.row][neighbourPos.col].getFireState() == Cell.FireState.SAFE) {
                 double spreadChance = calcSpreadChance(burnerPos, neighbourPos);
-                if (spreadRoll.nextDouble() < spreadChance) {
+                if (random.nextDouble() < spreadChance) {
                     grid[neighbourPos.row][neighbourPos.col].ignite();
                     ignitedCells.add(neighbourPos);
                 }

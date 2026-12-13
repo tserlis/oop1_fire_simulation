@@ -2,6 +2,8 @@ package ie.tus.firesim.simulation;
 
 import ie.tus.firesim.simulation.terrain.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Predicate;
 
 import java.util.InputMismatchException;
@@ -29,11 +31,46 @@ public class Simulation {
         double windSpeed = readDouble("What is the wind speed in km/h?", "Wind speed cannot be negative!",
                 ws -> ws >= 0);
 
-        System.out.println("What direction is the wind blowing? (N, NE, E, SE, S, SW, W, NW):");
-        WindDir windDir = WindDir.windDirLookup(input.nextLine());
+        WindDir windDir;
+        while (true) {
+            System.out.println("What direction is the wind blowing? (N, NE, E, SE, S, SW, W, NW):");
+            try {
+                windDir = WindDir.windDirLookup(input.nextLine());
+                break;
+            }
+            catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
         double rainfall = readDouble("How much rain is falling (in mm)? ", "Rainfall cannot be negative!",
                 rf -> rf >= 0);
         var weather = new Weather(windSpeed, temp, humidity, rainfall, windDir);
+
+        //Terrain creation
+        ArrayList<Terrain> terrains = new ArrayList<>();
+        while (true) {
+            try {
+                System.out.println("Now it's time to create our terrain!\nChoose Terrain types\nAvailable options are: ");
+                System.out.println(TerrainTypes.options());
+                System.out.println("Choose your terrain types separated by spaces (e.g. F G W)");
+                String[] chosenTerrainTypes = input.nextLine().split(" ");
+                for (String s : chosenTerrainTypes) {
+                    terrains.add(TerrainTypes.fromCode(s).create());
+                }
+                if (terrains.isEmpty()) {
+                    throw new IllegalArgumentException("You must choose at least one Terrain type.");
+                }
+                break;
+            }
+            catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        // Grid constructor, e.g. of method reference
+        Grid grid = new Grid(size, weather, terrains.toArray(Terrain[]::new));
+
     }
 
     private static int readInt(String prompt, String errMsg, Predicate<Integer> isValid) {
