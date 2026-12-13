@@ -72,18 +72,10 @@ public class Grid {
         System.out.println(sb.toString());
     }
 
-    public void startFire(int row, int col) throws InvalidIgnitionPoint {
-        // Check if given coordinates are in-bounds for the grid
-        if (row < 0 || col < 0 || row >= this.row || col >= this.col) {
-            throw new InvalidIgnitionPoint("Invalid coordinates given");
-        }
-        // Check that chosen position is flammable
-        else if (!(grid[row][col].getTerrain() instanceof Flammable)) {
-            throw new InvalidIgnitionPoint("Chosen Cell is not flammable!");
-        }
-        else {
-            grid[row][col].ignite();
-            gridPosition ignitionPos = new gridPosition(row, col);
+    public void startFire(int[]... ignitionPoints) {
+        for (int i = 0; i < ignitionPoints.length; i++) {
+            gridPosition ignitionPos = new gridPosition(ignitionPoints[i][0], ignitionPoints[i][1]);
+            grid[ignitionPos.row][ignitionPos.col].ignite();
             burningPositions.add(ignitionPos);
         }
     }

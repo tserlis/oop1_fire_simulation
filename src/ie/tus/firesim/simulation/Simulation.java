@@ -61,8 +61,7 @@ public class Simulation {
                         && c >= 0 && c <= grid.getColSize(),
                         (r, c) -> grid.getCell(r, c).getTerrain() instanceof Flammable);
 
-
-
+        grid.startFire(ignitionPoints.toArray(int[][]::new));
 
     }
 
