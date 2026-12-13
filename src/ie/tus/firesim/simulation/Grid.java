@@ -28,11 +28,9 @@ public class Grid {
         return grid[x][y];
     }
 
-    // class for x,y coordinates of grid
-    record gridPosition(int row, int col) {}
     private Random random = new Random();
 
-    private ArrayList<gridPosition> burningPositions = new ArrayList<>();
+    private ArrayList<GridPosition> burningPositions = new ArrayList<>();
 
     private Weather weather;
 
@@ -73,22 +71,21 @@ public class Grid {
         System.out.println(sb.toString());
     }
 
-    public void startFire(int[]... ignitionPoints) {
-        for (int i = 0; i < ignitionPoints.length; i++) {
-            gridPosition ignitionPos = new gridPosition(ignitionPoints[i][0], ignitionPoints[i][1]);
-            grid[ignitionPos.row][ignitionPos.col].ignite();
-            burningPositions.add(ignitionPos);
+    public void startFire(GridPosition... ignitionPoints) {
+        for (GridPosition ignitionPoint : ignitionPoints) {
+            grid[ignitionPoint.row()][ignitionPoint.col()].ignite();
+            burningPositions.add(ignitionPoint);
         }
     }
 
     // Finds neighbours of a specific burning cell
-    private ArrayList<gridPosition> getNeighbours(gridPosition pos) {
-        ArrayList<gridPosition> neighbours = new ArrayList<>();
-        for (int i = pos.row-1; i <= pos.row+1; i++) {
+    private ArrayList<GridPosition> getNeighbours(GridPosition pos) {
+        ArrayList<GridPosition> neighbours = new ArrayList<>();
+        for (int i = pos.row()-1; i <= pos.row()+1; i++) {
             if (!(i < 0 || i >= this.row)) {
-                for (int j = pos.col-1;  j <= pos.col+1; j++) {
-                    if (! ((j < 0 || j >= this.col) || (i == pos.row && j == pos.col))) {
-                        gridPosition neighbourPos = new gridPosition(i, j);
+                for (int j = pos.col()-1;  j <= pos.col()+1; j++) {
+                    if (! ((j < 0 || j >= this.col) || (i == pos.row() && j == pos.col()))) {
+                        GridPosition neighbourPos = new GridPosition(i, j);
                         neighbours.add(neighbourPos);
                     }
                 }
@@ -103,12 +100,12 @@ public class Grid {
     }
 
     public void update() {
-        ArrayList<gridPosition> newBurningPositions = new ArrayList<>();
-        ArrayList<gridPosition> burntUpCells = new ArrayList<>();
-        for (gridPosition pos : burningPositions) {
+        ArrayList<GridPosition> newBurningPositions = new ArrayList<>();
+        ArrayList<GridPosition> burntUpCells = new ArrayList<>();
+        for (GridPosition pos : burningPositions) {
             newBurningPositions.addAll(spreadFire(pos));
-            grid[pos.row][pos.col].update();
-            if (grid[pos.row][pos.col].isBurntUp()) {
+            grid[pos.row()][pos.col()].update();
+            if (grid[pos.row()][pos.col()].isBurntUp()) {
                 burntUpCells.add(pos);
             }
         }
@@ -116,15 +113,15 @@ public class Grid {
         burningPositions.removeAll(burntUpCells);
     }
 
-    private ArrayList<gridPosition> spreadFire(gridPosition burnerPos) {
-        ArrayList<gridPosition> ignitedCells = new ArrayList<>();
+    private ArrayList<GridPosition> spreadFire(GridPosition burnerPos) {
+        ArrayList<GridPosition> ignitedCells = new ArrayList<>();
         // Roll for spread to each neighbour
-        for (gridPosition neighbourPos : getNeighbours(burnerPos)) {
+        for (GridPosition neighbourPos : getNeighbours(burnerPos)) {
             //Check that neighbour isn't already burning or burnt up
-            if (grid[neighbourPos.row][neighbourPos.col].getFireState() == Cell.FireState.SAFE) {
+            if (grid[neighbourPos.row()][neighbourPos.col()].getFireState() == Cell.FireState.SAFE) {
                 double spreadChance = calcSpreadChance(burnerPos, neighbourPos);
                 if (random.nextDouble() < spreadChance) {
-                    grid[neighbourPos.row][neighbourPos.col].ignite();
+                    grid[neighbourPos.row()][neighbourPos.col()].ignite();
                     ignitedCells.add(neighbourPos);
                 }
             }
@@ -132,8 +129,8 @@ public class Grid {
         return ignitedCells;
     }
 
-    private double calcSpreadChance(gridPosition burnerPos, gridPosition neighbourPos) {
-        Terrain terrain = grid[neighbourPos.row][neighbourPos.col].getTerrain();
+    private double calcSpreadChance(GridPosition burnerPos, GridPosition neighbourPos) {
+        Terrain terrain = grid[neighbourPos.row()][neighbourPos.col()].getTerrain();
         if (terrain instanceof Flammable f) {
             double baseChance = f.getSpreadChance() / 100;
 
@@ -146,8 +143,8 @@ public class Grid {
             double tempMod = 1 - ((15 - weather.getTemperature())/100);
 
             // If downwind, chance increases, upwind chance decreases
-            double windAlignment = weather.getWindDir().alignmentWith(neighbourPos.row - burnerPos.row,
-                                                                        neighbourPos.col - burnerPos.col);
+            double windAlignment = weather.getWindDir().alignmentWith(neighbourPos.row() - burnerPos.row(),
+                                                                        neighbourPos.col() - burnerPos.col());
             double windStrength = Math.min(weather.getWindSpeed() / 60, 1.0);
 
             double windMod = 1 + windAlignment * windStrength;
@@ -163,7 +160,7 @@ public class Grid {
     }
 
     // An example of defensive copy getter --- used to display num of cells burning each tick in simulation main method
-    public List<gridPosition> getBurningPositions() {
+    public List<GridPosition> getBurningPositions() {
         return List.copyOf(burningPositions);
     }
 

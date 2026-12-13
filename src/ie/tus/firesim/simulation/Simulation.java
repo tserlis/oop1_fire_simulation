@@ -56,12 +56,12 @@ public class Simulation {
         grid = new Grid(size, weather, terrains.toArray(Terrain[]::new));
 
         // Select ignition point
-        ArrayList<int[]> ignitionPoints = getIgnitionPoints((r,c) ->
-                        r >= 0 && r <= grid.getRowSize()
-                        && c >= 0 && c <= grid.getColSize(),
+        ArrayList<GridPosition> ignitionPoints = getIgnitionPoints((r,c) ->
+                        r >= 0 && r < grid.getRowSize()
+                        && c >= 0 && c < grid.getColSize(),
                         (r, c) -> grid.getCell(r, c).getTerrain() instanceof Flammable);
 
-        grid.startFire(ignitionPoints.toArray(int[][]::new));
+        grid.startFire(ignitionPoints.toArray(GridPosition[]::new));
 
         System.out.println("Well done!\nSimulation starting...\n");
 
@@ -81,9 +81,9 @@ public class Simulation {
     }
 
     private static int readInt(String prompt, String errMsg, Predicate<Integer> isValid) {
-        System.out.println(prompt);
-        String line = input.nextLine();
         while (true) {
+            System.out.println(prompt);
+            String line = input.nextLine();
             try {
                 int value = Integer.parseInt(line);
                 if (isValid.test(value)) {
@@ -104,9 +104,9 @@ public class Simulation {
     }
     //Helper method used to read user input, example of Predicate, lambda and overloading
     private static double readDouble(String prompt, String errMsg, Predicate<Double> isValid) {
-        System.out.println(prompt);
-        String line = input.nextLine();
         while (true) {
+            System.out.println(prompt);
+            String line = input.nextLine();
             try {
                 double value = Double.parseDouble(line);
                 if (isValid.test(value)) {
@@ -159,9 +159,9 @@ public class Simulation {
         return terrains;
     }
 
-    private static ArrayList<int[]> getIgnitionPoints(BiPredicate<Integer, Integer> areValidCoords,
+    private static ArrayList<GridPosition> getIgnitionPoints(BiPredicate<Integer, Integer> areValidCoords,
                                                       BiPredicate<Integer, Integer> isFlammableCell) {
-        ArrayList<int[]> ignitionPoints = new ArrayList<>();
+        ArrayList<GridPosition> ignitionPoints = new ArrayList<>();
         SelectIgnitionPoints:
         while (true) {
             try {
@@ -169,12 +169,15 @@ public class Simulation {
                 System.out.println("Select your ignition point\nUse space separated integers for [row] [column] ");
                 String line = input.nextLine().trim();
                 String[] coords = line.split("\\s+");
+                if (coords.length != 2) {
+                    throw new InvalidIgnitionPoint("Incorrect number of coordinates given!");
+                }
 
-                int[] ignitionPoint = {Integer.parseInt(coords[0]), Integer.parseInt(coords[1])};
-                if (!areValidCoords.test(ignitionPoint[0], ignitionPoint[1])) {
+                GridPosition ignitionPoint = new GridPosition(Integer.parseInt(coords[0]), Integer.parseInt(coords[1]));
+                if (!areValidCoords.test(ignitionPoint.row(), ignitionPoint.col())) {
                     throw new InvalidIgnitionPoint("Coordinates must be a position on the grid");
                 }
-                else if (!isFlammableCell.test(ignitionPoint[0], ignitionPoint[1])) {
+                else if (!isFlammableCell.test(ignitionPoint.row(), ignitionPoint.col())) {
                     throw new InvalidIgnitionPoint("Chosen cell must be flammable!");
                 }
                 else if (ignitionPoints.contains(ignitionPoint)) {
@@ -183,8 +186,8 @@ public class Simulation {
                 else {
                     ignitionPoints.add(ignitionPoint);
                     while (true) {
-                        System.out.printf("Ignition point: %d, %d\nWould you like to add more? Y/N%n", ignitionPoint[0],
-                                ignitionPoint[1]);
+                        System.out.printf("Ignition point: %d, %d\nWould you like to add more? Y/N%n", ignitionPoint.row(),
+                                ignitionPoint.col());
                         line = input.nextLine().trim();
                         if (line.toUpperCase().matches("N")) {
                             break SelectIgnitionPoints;
