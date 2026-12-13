@@ -63,6 +63,21 @@ public class Simulation {
 
         grid.startFire(ignitionPoints.toArray(int[][]::new));
 
+        System.out.println("Well done!\nSimulation starting...\n");
+
+        // Main update loop
+        while (true) {
+            grid.drawGrid();
+            if (grid.isFireOut()) {
+                System.out.println("Fire is out! No cells currently burning!");
+                break;
+            }
+            System.out.printf("%d cells currently burning!", grid.getBurningPositions().size());
+            System.out.println("\nPress enter to start next update tick");
+            input.nextLine();
+            grid.update();
+        }
+
     }
 
     private static int readInt(String prompt, String errMsg, Predicate<Integer> isValid) {
@@ -72,7 +87,6 @@ public class Simulation {
             try {
                 int value = Integer.parseInt(line);
                 if (isValid.test(value)) {
-                    input.close();
                     return value;
                 }
                 else {

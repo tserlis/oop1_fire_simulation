@@ -39,7 +39,7 @@ public enum WindDir {
 
     //Unchecked exception example
     public static WindDir windDirLookup(String code) {
-        code = code.trim().toLowerCase();
+        code = code.trim().toUpperCase();
         for (WindDir wd : WindDir.values()) {
             if (wd.shortCode.equals(code)) {
                 return wd;

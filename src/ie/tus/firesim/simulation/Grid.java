@@ -62,10 +62,11 @@ public class Grid {
         for (int i = 0; i < col; i++) {
             sb.append(i).append(" ");
         }
+        sb.append("\n");
         for (int i = 0; i < row; i++) {
             sb.append(i).append(" ");
             for (int j = 0; j < col; j++) {
-                sb.append(grid[i][j].toString());
+                sb.append(grid[i][j].toString()).append(" ");
             }
             sb.append("\n");
         }
