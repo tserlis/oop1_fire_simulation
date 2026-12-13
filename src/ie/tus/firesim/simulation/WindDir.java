@@ -1,20 +1,23 @@
 package ie.tus.firesim.simulation;
 
 public enum WindDir {
-    NORTH(-1, 0),
-    NORTH_EAST(-1, 1),
-    EAST(0, 1),
-    SOUTH_EAST(1, 1),
-    SOUTH(1, 0),
-    SOUTH_WEST(1, -1),
-    WEST(0, -1),
-    NORTH_WEST(-1, -1);
+    NORTH(-1, 0, "N"),
+    NORTH_EAST(-1, 1, "NE"),
+    EAST(0, 1, "E"),
+    SOUTH_EAST(1, 1, "SE"),
+    SOUTH(1, 0, "S"),
+    SOUTH_WEST(1, -1, "SW"),
+    WEST(0, -1, "W"),
+    NORTH_WEST(-1, -1, "NW");
 
     private final int rowOffset, colOffset;
 
-    WindDir(int rowOffset, int colOffset) {
+    private final String shortCode;
+
+    WindDir(int rowOffset, int colOffset, String shortCode) {
         this.rowOffset = rowOffset;
         this.colOffset = colOffset;
+        this.shortCode = shortCode;
     }
 
     public int getRowOffset() {
@@ -32,5 +35,16 @@ public enum WindDir {
         double windLength = Math.hypot(rowOffset, colOffset);
         double spreadLength = Math.hypot(spreadRow, spreadCol);
         return dot / (windLength * spreadLength);
+    }
+
+    //Unchecked exception example
+    public static WindDir windDirLookup(String code) {
+        code = code.trim().toLowerCase();
+        for (WindDir wd : WindDir.values()) {
+            if (wd.shortCode.equals(code)) {
+                return wd;
+            }
+        }
+        throw new IllegalArgumentException("Invalid Wind Dir: " + code);
     }
 }
