@@ -2,6 +2,9 @@ package ie.tus.firesim.simulation;
 
 import ie.tus.firesim.simulation.terrain.*;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
@@ -12,7 +15,7 @@ public class Simulation {
 
     private static Scanner input = new Scanner(System.in);
 
-    private Grid grid;
+    private static final Duration TICK_LENGTH = Duration.ofMinutes(10);
 
     static void main() {
         //Display welcome message
@@ -64,18 +67,32 @@ public class Simulation {
         grid.startFire(ignitionPoints.toArray(GridPosition[]::new));
 
         System.out.println("Well done!\nSimulation starting...\n");
-
+        LocalDateTime startTime = LocalDateTime.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+        System.out.println("Fire started at: " + formatter.format(startTime));
+        LocalDateTime simTime = startTime;
+        int tickCount = 0;
         // Main update loop
         while (true) {
             grid.drawGrid();
             if (grid.isFireOut()) {
                 System.out.println("Fire is out! No cells currently burning!");
+                Duration timeBurning = Duration.between(startTime, simTime);
+                System.out.printf("\nFire burned for %d hours and %d minutes over the course of %d ticks",
+                        timeBurning.toHours(), timeBurning.toMinutesPart(), tickCount);
+                int[] gridBurnSummary = grid.getNumberOfBurntUnburntCells();
+                System.out.printf("\n%d cells burned up and turned to ash in this time\n" +
+                        "and %d cells remain safe at the end of the simulation",
+                        gridBurnSummary[0], gridBurnSummary[1]);
                 break;
             }
             System.out.printf("%d cells currently burning!", grid.getBurningPositions().size());
-            System.out.println("\nPress enter to start next update tick");
+            System.out.println("\nSim Time: " + formatter.format(simTime));
+            System.out.println("\nPress enter to start next update tick. Each tick is 10 minutes.");
             input.nextLine();
             grid.update();
+            tickCount++;
+            simTime = simTime.plus(TICK_LENGTH);
         }
 
     }

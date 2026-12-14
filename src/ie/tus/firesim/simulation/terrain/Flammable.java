@@ -12,7 +12,7 @@ public sealed interface Flammable permits Forest, Grassland, Urban {
 
         double weatherModifier = getWeatherModifier(weather, windAlignment);
 
-        return toProbability(baseChance * weatherModifier);
+        return Flammable.toProbability(baseChance * weatherModifier);
 
     }
 
@@ -31,7 +31,7 @@ public sealed interface Flammable permits Forest, Grassland, Urban {
         return humidityMod * rainfallMod * tempMod * windMod;
     }
 
-    private static double toProbability(double value) {
+    public static double toProbability(double value) {
         return Math.clamp(value, 0.0, 1.0);
     }
 }
