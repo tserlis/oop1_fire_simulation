@@ -19,7 +19,6 @@ public class Grid {
 
     private final Random random = new Random();
 
-    @SuppressWarnings({"FieldMayBeFinal", "CanBeFinal"})
     private ArrayList<GridPosition> burningPositions = new ArrayList<>();
 
     private final Weather weather;
@@ -63,7 +62,7 @@ public class Grid {
             sb.append("\n");
         }
         // Add legend
-        sb.append("Legend:\n T -> Forest, , -> Grassland, # -> Urban, ~ -> Water, . -> Ash, * -> Burning\n");
+        sb.append("Legend:\n T -> Forest; , -> Grassland; # -> Urban; ~ -> Water; . -> Ash; * -> Burning\n");
 
         System.out.println(sb);
     }
@@ -150,26 +149,7 @@ public class Grid {
         return List.copyOf(burningPositions);
     }
 
-    /**
-     * Gets the number of burnt and unburnt cells in the grid
-     * @return an int array with two values, [0] is the number of burnt cells, [1] the number of unburnt cells
-     */
-    public int[] getNumberOfBurntUnburntCells() {
-        int burntCount = 0;
-        int unburntCount = 0;
-        for  (int i = 0; i < row; i++) {
-            for (int j = 0; j < col; j++) {
-                if  (grid[i][j].isBurntUp()) {
-                    burntCount++;
-                }
-                else {
-                    unburntCount++;
-                }
-            }
-        }
-        return new int[] {burntCount, unburntCount};
-    }
-
+    //Count number of cells that meet a given condition
     public int countCells(Predicate<Cell> cellCondition) {
         int count = 0;
         for (int i = 0; i < row; i++) {

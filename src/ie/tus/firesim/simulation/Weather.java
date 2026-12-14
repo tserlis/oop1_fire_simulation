@@ -45,7 +45,7 @@ public final class Weather {
 
     @Override
     public String toString() {
-        return getWindLabel() + " (" + getWindSpeed() + "km/h) blowing to the" + getWindDir().getShortCode() +
+        return getWindLabel() + " (" + getWindSpeed() + "km/h) blowing to the " + getWindDir().getShortCode() +
                 ", " + getTemperature() + "C, " + getHumidity() + "%, " + getRainfall() + "mm rainfall";
     }
 

@@ -6,7 +6,7 @@ public class InvalidIgnitionPoint extends Exception {
     }
 
     public InvalidIgnitionPoint() {
-        super();
+        this("No Ignition Points Given");
     }
 
     //Method overriding, uses super. and solves issue with inaccurate exception messages in simulation class
