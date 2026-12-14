@@ -39,8 +39,14 @@ public final class Weather {
           case double speed when speed < 1  -> "Calm";
           case double speed when speed < 50 -> "Breeze";
           case double speed when speed < 89 -> "Gale";
-          case double speed                 -> "Storm";   //anything above 88 is classed as a storm
+          case double _ -> "Storm";   //anything above 88 is classed as a storm
         };
+    }
+
+    @Override
+    public String toString() {
+        return getWindLabel() + " (" + getWindSpeed() + "km/h) blowing to the" + getWindDir().getShortCode() +
+                ", " + getTemperature() + "C, " + getHumidity() + "%, " + getRainfall() + "mm rainfall";
     }
 
 }

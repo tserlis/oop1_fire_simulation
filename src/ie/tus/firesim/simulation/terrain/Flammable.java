@@ -5,7 +5,7 @@ import ie.tus.firesim.simulation.Weather;
 public sealed interface Flammable permits Forest, Grassland, Urban {
 
 
-    public double getSpreadChance();
+    double getSpreadChance();
 
     default double getWeatherAdjustedSpreadChance(Weather weather, double windAlignment) {
         double baseChance = this.getSpreadChance() / 100;
@@ -31,7 +31,7 @@ public sealed interface Flammable permits Forest, Grassland, Urban {
         return humidityMod * rainfallMod * tempMod * windMod;
     }
 
-    public static double toProbability(double value) {
+    static double toProbability(double value) {
         return Math.clamp(value, 0.0, 1.0);
     }
 }

@@ -4,18 +4,6 @@ import ie.tus.firesim.simulation.terrain.*;
 
 public class Cell {
 
-    /*
-    what data does each cell need to hold?
-    terrain info
-    state (is burning, burned, not on fire, etc)
-    a health count, before it transitions to burned
-
-    what does each cell need to be able to do?
-    - set its terrain info
-    - set its state
-    - decrement its health count
-     */
-
     private Terrain terrain;
 
     enum FireState {
@@ -31,12 +19,12 @@ public class Cell {
         this.fireState = FireState.SAFE;
     }
 
-    public void setFireState(FireState fireState) {
+    private void setFireState(FireState fireState) {
         this.fireState = fireState;
     }
 
-    public FireState getFireState() {
-        return fireState;
+    public boolean isSafe() {
+        return this.fireState == FireState.SAFE;
     }
 
     public boolean isBurntUp() {
@@ -60,7 +48,7 @@ public class Cell {
     @Override
     public String toString() {
         if  (fireState == FireState.BURNING) {
-            return "B";
+            return "*";
         }
         /*
         return switch (terrain.toString()) {
@@ -74,13 +62,13 @@ public class Cell {
 
         */
         // new method uses pattern matching to check object type, cleaner and doesn't rely on accurate string representation
-        // or need a default case
+        // or need a default case, uses some ASCII to represent the different types
         return switch (terrain) {
-            case Forest f -> "F";
-            case Grassland g -> "G";
-            case Urban u -> "U";
-            case Water w -> "W";
-            case Ash a -> "A";
+            case Forest _ -> "T";
+            case Grassland _ -> ",";
+            case Urban _ -> "#";
+            case Water _ -> "~";
+            case Ash _ -> ".";
         };
     }
 

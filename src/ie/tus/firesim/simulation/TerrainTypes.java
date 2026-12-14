@@ -16,13 +16,6 @@ enum TerrainTypes {
         this.displayName = displayName;
     }
 
-    public String getShortCode() {
-        return shortCode;
-    }
-    public String getDisplayName() {
-        return displayName;
-    }
-
     public Terrain create() {
         return switch (this) {
             case FOREST -> new Forest();

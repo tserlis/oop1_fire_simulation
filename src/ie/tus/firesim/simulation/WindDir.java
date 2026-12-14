@@ -20,14 +20,6 @@ public enum WindDir {
         this.shortCode = shortCode;
     }
 
-    public int getRowOffset() {
-        return rowOffset;
-    }
-
-    public int getColOffset() {
-        return colOffset;
-    }
-
     // Cosine of angle between wind dir and spread dir
     // 1.0 -> spreading downwind, 0 = sideways, -1 = directly upwind
     public double alignmentWith(int spreadRow, int spreadCol) {
@@ -46,5 +38,9 @@ public enum WindDir {
             }
         }
         throw new IllegalArgumentException("Invalid Wind Dir: " + code);
+    }
+
+    public String getShortCode() {
+        return this.shortCode;
     }
 }

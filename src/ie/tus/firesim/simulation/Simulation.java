@@ -13,27 +13,30 @@ import java.util.Scanner;
 
 public class Simulation {
 
-    private static Scanner input = new Scanner(System.in);
+    private static final Scanner input = new Scanner(System.in);
 
     private static final Duration TICK_LENGTH = Duration.ofMinutes(10);
 
     static void main() {
         //Display welcome message
+        //noinspection JavaPrintToLogpoint
         System.out.println("Welcome to the fire simulation!");
+        //noinspection JavaPrintToLogpoint
         System.out.println("This is an application that allows the user to set up a specific terrain in a grid" +
                 ", set up weather conditions, and then start and watch the spread of a fire across it.");
 
-        int size = readInt("Enter a size for the grid as a single int:", "Grid size cannot be zero or " +
-                "negative!", s -> s > 0);
+        int size = readInt("Enter a size for the grid as a single int: (or leave empty to use default of 10",
+                "Grid size cannot be zero or negative!", s -> s > 0, 10);
 
+        //noinspection JavaPrintToLogpoint
         System.out.println("Now let's define weather conditions!");
-        double temp = readDouble("What temperature is it? (In Celsius) ");
+        double temp = readDouble("What temperature is it? (In Celsius) (or leave empty to use default 20C)", 20.0);
 
-        double humidity = readDouble("What is the percentage humidity? ", "Humidity must be a value between " +
-                "0 and 100", h -> h >= 0 && h <=100 );
+        double humidity = readDouble("What is the percentage humidity? (or leave empty to use default 80%)",
+                "Humidity must be a value between 0 and 100", h -> h >= 0 && h <=100, 80.0 );
 
-        double windSpeed = readDouble("What is the wind speed in km/h?", "Wind speed cannot be negative!",
-                ws -> ws >= 0);
+        double windSpeed = readDouble("What is the wind speed in km/h? (or leave empty to use default 25km/h)",
+                "Wind speed cannot be negative!", ws -> ws >= 0, 25.0);
 
         WindDir windDir;
         while (true) {
@@ -47,9 +50,12 @@ public class Simulation {
             }
         }
 
-        double rainfall = readDouble("How much rain is falling (in mm)? ", "Rainfall cannot be negative!",
-                rf -> rf >= 0);
+        double rainfall = readDouble("How much rain is falling in mm? (or leave empty to use default 10mm)",
+                "Rainfall cannot be negative!",rf -> rf >= 0, 10.0);
         var weather = new Weather(windSpeed, temp, humidity, rainfall, windDir);
+
+        //noinspection JavaPrintToLogpoint
+        System.out.println("Weather conditions set:\n" + weather);
 
         ArrayList<Terrain> terrains = createTerrains();
 
@@ -64,11 +70,16 @@ public class Simulation {
                         (r, c) -> grid.getCell(r, c).getTerrain() instanceof Flammable);
         //size above here can be effectively final e.g. for report
 
-        grid.startFire(ignitionPoints.toArray(GridPosition[]::new));
-
+        try {
+            grid.startFire(ignitionPoints.toArray(GridPosition[]::new));
+        } catch (InvalidIgnitionPoint e) {
+            System.out.println(e.getMessage());
+        }
+        //noinspection JavaPrintToLogpoint
         System.out.println("Well done!\nSimulation starting...\n");
         LocalDateTime startTime = LocalDateTime.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+        //noinspection JavaPrintToLogpoint
         System.out.println("Fire started at: " + formatter.format(startTime));
         LocalDateTime simTime = startTime;
         int tickCount = 0;
@@ -76,18 +87,24 @@ public class Simulation {
         while (true) {
             grid.drawGrid();
             if (grid.isFireOut()) {
+                //noinspection JavaPrintToLogpoint
                 System.out.println("Fire is out! No cells currently burning!");
                 Duration timeBurning = Duration.between(startTime, simTime);
                 System.out.printf("\nFire burned for %d hours and %d minutes over the course of %d ticks",
                         timeBurning.toHours(), timeBurning.toMinutesPart(), tickCount);
-                int[] gridBurnSummary = grid.getNumberOfBurntUnburntCells();
-                System.out.printf("\n%d cells burned up and turned to ash in this time\n" +
-                        "and %d cells remain safe at the end of the simulation",
-                        gridBurnSummary[0], gridBurnSummary[1]);
+                int numOfBurntCells = grid.countCells(Cell::isBurntUp);
+                int numOfUnburntCells =  grid.countCells(Cell::isSafe);
+                System.out.printf("""
+                                
+                                %d cells burned up and turned to ash in this time
+                                and %d cells remain safe at the end of the simulation""",
+                        numOfBurntCells, numOfUnburntCells);
                 break;
             }
             System.out.printf("%d cells currently burning!", grid.getBurningPositions().size());
+            //noinspection JavaPrintToLogpoint
             System.out.println("\nSim Time: " + formatter.format(simTime));
+            //noinspection JavaPrintToLogpoint
             System.out.println("\nPress enter to start next update tick. Each tick is 10 minutes.");
             input.nextLine();
             grid.update();
@@ -97,10 +114,15 @@ public class Simulation {
 
     }
 
-    private static int readInt(String prompt, String errMsg, Predicate<Integer> isValid) {
+    private static int readInt(@SuppressWarnings("SameParameterValue") String prompt, @SuppressWarnings("SameParameterValue") String errMsg,
+                               Predicate<Integer> isValid, int defaultValue) {
         while (true) {
+            //noinspection JavaPrintToLogpoint
             System.out.println(prompt);
             String line = input.nextLine();
+            if (line.isBlank()) {
+                return defaultValue;
+            }
             try {
                 int value = Integer.parseInt(line);
                 if (isValid.test(value)) {
@@ -116,14 +138,18 @@ public class Simulation {
     }
 
     //Overloaded methods
-    private static double readDouble(String prompt) {
-        return readDouble(prompt, "", d -> true);
+    private static double readDouble(@SuppressWarnings("SameParameterValue") String prompt, double defaultValue) {
+        return readDouble(prompt, "", d -> true, defaultValue);
     }
     //Helper method used to read user input, example of Predicate, lambda and overloading
-    private static double readDouble(String prompt, String errMsg, Predicate<Double> isValid) {
+    private static double readDouble(String prompt, String errMsg, Predicate<Double> isValid, double defaultValue) {
         while (true) {
+            //noinspection JavaPrintToLogpoint
             System.out.println(prompt);
             String line = input.nextLine();
+            if (line.isBlank()) {
+                return defaultValue;
+            }
             try {
                 double value = Double.parseDouble(line);
                 if (isValid.test(value)) {
@@ -142,8 +168,11 @@ public class Simulation {
         ArrayList<Terrain> terrains = new ArrayList<>();
         while (true) {
             try {
+                //noinspection JavaPrintToLogpoint
                 System.out.println("Now it's time to create our terrain!\nChoose Terrain types\nAvailable options are: ");
+                //noinspection JavaPrintToLogpoint
                 System.out.println(TerrainTypes.options());
+                //noinspection JavaPrintToLogpoint
                 System.out.println("Choose your terrain types separated by spaces (e.g. F G W)\n" +
                         "Repeat a type to make it more common");
                 String line = input.nextLine();
@@ -169,6 +198,7 @@ public class Simulation {
                 break;
             }
             catch (IllegalArgumentException e) {
+                //noinspection JavaPrintToLogpoint
                 System.out.println(e.getMessage());
                 terrains.clear();   //remove any leftover terrains
             }
@@ -179,9 +209,10 @@ public class Simulation {
     private static ArrayList<GridPosition> getIgnitionPoints(BiPredicate<Integer, Integer> areValidCoords,
                                                       BiPredicate<Integer, Integer> isFlammableCell) {
         ArrayList<GridPosition> ignitionPoints = new ArrayList<>();
-        SelectIgnitionPoints:
+        selectIgnitionPoints:
         while (true) {
             try {
+                //noinspection JavaPrintToLogpoint
                 System.out.println("Select your ignition point\nUse space separated integers for [row] [column] ");
                 String line = input.nextLine().trim();
                 String[] coords = line.split("\\s+");
@@ -206,7 +237,7 @@ public class Simulation {
                                 ignitionPoint.col());
                         line = input.nextLine().trim();
                         if (line.equalsIgnoreCase("N")) {
-                            break SelectIgnitionPoints;
+                            break selectIgnitionPoints;
                         } else if (line.equalsIgnoreCase("Y")) {
                             break; //Just break from inner loop
                         } else {
@@ -216,8 +247,10 @@ public class Simulation {
 
                 }
 
-            } catch (NumberFormatException | InvalidIgnitionPoint e) {
+            } catch (InvalidIgnitionPoint e) {
                 System.out.println(e.getMessage());
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a number!");
             }
         }
 

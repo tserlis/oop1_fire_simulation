@@ -5,6 +5,7 @@ import ie.tus.firesim.simulation.terrain.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Predicate;
 
 public class Grid {
 
@@ -12,27 +13,16 @@ public class Grid {
     private final int col;
     private final Cell[][] grid;
 
-    public Weather getWeather() {
-        return weather;
-    }
-
-    public int getRowSize() {
-        return row;
-    }
-
-    public int getColSize() {
-        return col;
-    }
-
     public Cell getCell(int x, int y) {
         return grid[x][y];
     }
 
-    private Random random = new Random();
+    private final Random random = new Random();
 
+    @SuppressWarnings({"FieldMayBeFinal", "CanBeFinal"})
     private ArrayList<GridPosition> burningPositions = new ArrayList<>();
 
-    private Weather weather;
+    private final Weather weather;
 
     //Grid constructor: e.g. of constructor chaining, overloading, and varargs
     public Grid(int row, int col, Weather weather, Terrain... terrains) {
@@ -53,25 +43,35 @@ public class Grid {
     }
 
     public void drawGrid() {
+        int width = String.valueOf(Math.max(row, col) - 1).length();
+        String numFormat = "%" + width + "d";
+        String cellFormat = "%" + width + "s";
         StringBuilder sb = new StringBuilder();
         sb.append("Grid: \n");
         //Number the columns
-        sb.append("  ");
+        sb.append(" ".repeat(width + 1));
         for (int i = 0; i < col; i++) {
-            sb.append(i).append(" ");
+            sb.append(String.format(numFormat, i)).append(" ");
         }
         sb.append("\n");
+        // Number the rows and display the cells
         for (int i = 0; i < row; i++) {
-            sb.append(i).append(" ");
+            sb.append(String.format(numFormat, i)).append(" ");
             for (int j = 0; j < col; j++) {
-                sb.append(grid[i][j].toString()).append(" ");
+                sb.append(String.format(cellFormat, grid[i][j])).append(" ");
             }
             sb.append("\n");
         }
-        System.out.println(sb.toString());
+        // Add legend
+        sb.append("Legend:\n T -> Forest, , -> Grassland, # -> Urban, ~ -> Water, . -> Ash, * -> Burning\n");
+
+        System.out.println(sb);
     }
 
-    public void startFire(GridPosition... ignitionPoints) {
+    public void startFire(GridPosition... ignitionPoints) throws InvalidIgnitionPoint {
+        if (ignitionPoints.length == 0) {
+            throw new InvalidIgnitionPoint();
+        }
         for (GridPosition ignitionPoint : ignitionPoints) {
             grid[ignitionPoint.row()][ignitionPoint.col()].ignite();
             burningPositions.add(ignitionPoint);
@@ -118,7 +118,7 @@ public class Grid {
         // Roll for spread to each neighbour
         for (GridPosition neighbourPos : getNeighbours(burnerPos)) {
             //Check that neighbour isn't already burning or burnt up
-            if (grid[neighbourPos.row()][neighbourPos.col()].getFireState() == Cell.FireState.SAFE) {
+            if (grid[neighbourPos.row()][neighbourPos.col()].isSafe()) {
                 double spreadChance = calcSpreadChance(burnerPos, neighbourPos);
                 if (random.nextDouble() < spreadChance) {
                     grid[neighbourPos.row()][neighbourPos.col()].ignite();
@@ -168,6 +168,18 @@ public class Grid {
             }
         }
         return new int[] {burntCount, unburntCount};
+    }
+
+    public int countCells(Predicate<Cell> cellCondition) {
+        int count = 0;
+        for (int i = 0; i < row; i++) {
+            for (int j = 0; j < col; j++) {
+                if (cellCondition.test(grid[i][j])) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 
 }
