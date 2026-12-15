@@ -17,7 +17,7 @@ public class Simulation {
 
     private static final Duration TICK_LENGTH = Duration.ofMinutes(10);
 
-    private static final Duration autoPlayPauseLength = Duration.ofMillis(1000);
+    private static final Duration autoPlayPauseLength = Duration.ofMillis(1500);
 
     static void main() {
         //Display welcome message
