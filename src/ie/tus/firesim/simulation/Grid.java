@@ -30,9 +30,18 @@ public class Grid {
         this.weather = weather;
         this.grid = new Cell[row][col];
 
-        for (int i = 0; i < row; i++) {
-            for (int j = 0; j < col; j++) {
-                grid[i][j] = new Cell(terrains[random.nextInt(terrains.length)].copy());
+        boolean isGridCreated = false;
+        while (!isGridCreated) {
+            for (int i = 0; i < row; i++) {
+                for (int j = 0; j < col; j++) {
+                    grid[i][j] = new Cell(terrains[random.nextInt(terrains.length)].copy());
+                }
+            }
+            if (countCells(c -> c.getTerrain() instanceof Flammable) > 0) {
+                isGridCreated = true;
+            }
+            else {
+                System.out.println("Generated grid has no flammable tiles - regenerating...");
             }
         }
     }
