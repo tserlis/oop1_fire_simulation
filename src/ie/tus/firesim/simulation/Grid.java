@@ -34,7 +34,7 @@ public class Grid {
         while (!isGridCreated) {
             for (int i = 0; i < row; i++) {
                 for (int j = 0; j < col; j++) {
-                    //[T10] call-by-value, gives each cell it's own terrain object instead of reference copy
+                    //[T10] call-by-value, gives each cell its own terrain object instead of reference copy
                     grid[i][j] = new Cell(terrains[random.nextInt(terrains.length)].copy());
                 }
             }
