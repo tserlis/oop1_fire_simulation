@@ -23,7 +23,7 @@ public class Grid {
 
     private final Weather weather;
 
-    //Grid constructor: e.g. of constructor chaining, overloading, and varargs
+    //[T6] Varargs, this. vs this() (see other constructor)
     public Grid(int row, int col, Weather weather, Terrain... terrains) {
         this.row = row;
         this.col = col;
@@ -34,9 +34,11 @@ public class Grid {
         while (!isGridCreated) {
             for (int i = 0; i < row; i++) {
                 for (int j = 0; j < col; j++) {
+                    //[T10] call-by-value, gives each cell it's own terrain object instead of reference copy
                     grid[i][j] = new Cell(terrains[random.nextInt(terrains.length)].copy());
                 }
             }
+            //[T4] Lambdas
             if (countCells(c -> c.getTerrain() instanceof Flammable) > 0) {
                 isGridCreated = true;
             }
@@ -50,6 +52,7 @@ public class Grid {
         this(size, size, weather, terrains);
     }
 
+    //[F5][T7] String & String Builder
     public void drawGrid() {
         int width = String.valueOf(Math.max(row, col) - 1).length();
         String numFormat = "%" + width + "d";
@@ -76,6 +79,7 @@ public class Grid {
         System.out.println(sb);
     }
 
+    //[F4][T6][T8] - Starts the fire -- uses varargs and checked exceptions
     public void startFire(GridPosition... ignitionPoints) throws InvalidIgnitionPoint {
         if (ignitionPoints.length == 0) {
             throw new InvalidIgnitionPoint();
@@ -107,6 +111,7 @@ public class Grid {
         return burningPositions.isEmpty();
     }
 
+    //[F5] Spreads the fire
     public void update() {
         ArrayList<GridPosition> newBurningPositions = new ArrayList<>();
         ArrayList<GridPosition> burntUpCells = new ArrayList<>();
@@ -137,6 +142,7 @@ public class Grid {
         return ignitedCells;
     }
 
+    //[T2] Pattern matching using instanceof and casting
     private double calcSpreadChance(GridPosition burnerPos, GridPosition neighbourPos) {
         Terrain terrain = grid[neighbourPos.row()][neighbourPos.col()].getTerrain();
         if (terrain instanceof Flammable f) {
@@ -153,12 +159,12 @@ public class Grid {
         }
     }
 
-    // An example of defensive copy getter --- used to display num of cells burning each tick in simulation main method
+    //[T10] Defensive Copying
     public List<GridPosition> getBurningPositions() {
         return List.copyOf(burningPositions);
     }
 
-    //Count number of cells that meet a given condition
+    //[T4] Lambdas & Predicate
     public int countCells(Predicate<Cell> cellCondition) {
         int count = 0;
         for (int i = 0; i < row; i++) {

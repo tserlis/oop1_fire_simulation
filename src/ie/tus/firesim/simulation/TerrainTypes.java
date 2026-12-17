@@ -16,6 +16,7 @@ enum TerrainTypes {
         this.displayName = displayName;
     }
 
+    //[T5] Switch expressions using new syntax
     public Terrain create() {
         return switch (this) {
             case FOREST -> new Forest();

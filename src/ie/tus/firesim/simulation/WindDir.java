@@ -22,6 +22,7 @@ public enum WindDir {
 
     // Cosine of angle between wind dir and spread dir
     // 1.0 -> spreading downwind, 0 = sideways, -1 = directly upwind
+    // [F3] Downwind spread is more likely, upwind less likely
     public double alignmentWith(int spreadRow, int spreadCol) {
         double dot = rowOffset * spreadRow + colOffset * spreadCol;
         double windLength = Math.hypot(rowOffset, colOffset);
@@ -29,7 +30,7 @@ public enum WindDir {
         return dot / (windLength * spreadLength);
     }
 
-    //Unchecked exception example
+    //[T8] unchecked exceptions
     public static WindDir windDirLookup(String code) {
         code = code.trim().toUpperCase();
         for (WindDir wd : WindDir.values()) {

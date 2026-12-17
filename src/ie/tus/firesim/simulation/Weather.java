@@ -1,5 +1,6 @@
 package ie.tus.firesim.simulation;
 
+//[F3] [T3] Custom Immutable Type
 public final class Weather {
 
     private final double windSpeed, temperature, humidity, rainfall;
@@ -33,7 +34,7 @@ public final class Weather {
         return windDir;
     }
 
-    //primitive type patterns in switch, Java 27 preview (JEP 532)
+    //[T9] primitive type patterns in switch, Java 27
     public String getWindLabel() {
         return switch(this.windSpeed) {
           case double speed when speed < 1  -> "Calm";

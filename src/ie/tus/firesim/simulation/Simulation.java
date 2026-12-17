@@ -15,31 +15,34 @@ public class Simulation {
 
     private static final Scanner input = new Scanner(System.in);
 
+    //[F5][T7] Date/Time API - Length of each simulated Tick
     private static final Duration TICK_LENGTH = Duration.ofMinutes(10);
 
+    //[F6][T7] Date/Time API - pause between autoplay ticks
     private static final Duration autoPlayPauseLength = Duration.ofMillis(1500);
 
     static void main() {
+
         //Display welcome message
-        
         System.out.println("Welcome to the fire simulation!");
         
         System.out.println("This is an application that allows the user to set up a specific terrain in a grid" +
                 ", set up weather conditions, and then start and watch the spread of a fire across it.");
-
+        //[F1][T4] Lambdas & Predicate - validation rule passed in as a lambda
         int size = readInt("Enter a size for the grid as a single int: (or leave empty to use default of 10)",
                 "Grid size cannot be zero or negative!", s -> s > 0, 10);
 
         
         System.out.println("Now let's define weather conditions!");
+        //[F3] Set weather conditions
         double temp = readDouble("What temperature is it? (In Celsius) (or leave empty to use default 20C)", 20.0);
-
+        //[T4] Lambdas & Predicate
         double humidity = readDouble("What is the percentage humidity? (or leave empty to use default 80%)",
                 "Humidity must be a value between 0 and 100", h -> h >= 0 && h <=100, 80.0 );
-
         double windSpeed = readDouble("What is the wind speed in km/h? (or leave empty to use default 25km/h)",
                 "Wind speed cannot be negative!", ws -> ws >= 0, 25.0);
 
+        //[T8] Unchecked Exceptions
         WindDir windDir;
         while (true) {
             System.out.println("What direction is the wind blowing towards? (N, NE, E, SE, S, SW, W, NW):");
@@ -51,27 +54,25 @@ public class Simulation {
                 System.out.println(e.getMessage());
             }
         }
-
         double rainfall = readDouble("How much rain is falling in mm? (or leave empty to use default 10mm)",
                 "Rainfall cannot be negative!",rf -> rf >= 0, 10.0);
+        //[T6] LVTI - infers the type Weather
         var weather = new Weather(windSpeed, temp, humidity, rainfall, windDir);
-
-        
         System.out.println("Weather conditions set:\n" + weather);
-
+        //[F2] Choose Terrain mix
         ArrayList<Terrain> terrains = createTerrains();
 
-        // Grid constructor, e.g. of method reference
+        //[T4][T6] Method references
         Grid grid = new Grid(size, weather, terrains.toArray(Terrain[]::new));
 
         grid.drawGrid();
-        // Select ignition point
+        //[F4][T4] Creates ignitions points -- these lambdas use the effectively final variables of size and grid
         ArrayList<GridPosition> ignitionPoints = getIgnitionPoints((r,c) ->
                         r >= 0 && r < size
                         && c >= 0 && c < size,
                         (r, c) -> grid.getCell(r, c).getTerrain() instanceof Flammable);
-        //size above here can be effectively final e.g. for report
 
+        //[T8] Checked Exceptions using custom exception type
         try {
             grid.startFire(ignitionPoints.toArray(GridPosition[]::new));
         } catch (InvalidIgnitionPoint e) {
@@ -79,6 +80,7 @@ public class Simulation {
         }
         
         System.out.println("Well done!\nSimulation starting...\n");
+        //[F5][T7] Simulation time -- Date API
         LocalDateTime startTime = LocalDateTime.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
         
@@ -88,7 +90,7 @@ public class Simulation {
 
         boolean autoPlay = false;
 
-        // Main update loop
+        //[F5] Main loop drawing and updating the grid
         while (true) {
             grid.drawGrid();
             if (grid.isFireOut()) {
@@ -103,11 +105,11 @@ public class Simulation {
             if (!autoPlay) {
                 System.out.println("Press enter to start next update tick, or press 'a' to start autoplay, or 'q' to quit");
                 String line = input.nextLine().trim().toLowerCase();
-                if (line.equals("a")) {
+                if (line.equals("a")) { //[F6] User selects autoplay
                     autoPlay = true;
                 }
-                else if (line.equals("q")) {
-                    break;      //Early quit
+                else if (line.equals("q")) {    //[F7] User quits early
+                    break;
                 }
             }
             else {
@@ -124,10 +126,11 @@ public class Simulation {
             simTime = simTime.plus(TICK_LENGTH);
         }
 
-        // Print fire sim summary
+        // [F8] fire sim summary
         Duration timeBurning = Duration.between(startTime, simTime);
         System.out.printf("\nFire burned for %d hours and %d minutes over the course of %d ticks",
                 timeBurning.toHours(), timeBurning.toMinutesPart(), tickCount);
+        // [T4] Method References
         int numOfBurntCells = grid.countCells(Cell::isBurntUp);
         int numOfUnburntCells =  grid.countCells(Cell::isSafe);
         System.out.printf("""
@@ -139,6 +142,7 @@ public class Simulation {
 
     }
 
+    //[T4][T8] Lambdas, Unchecked Exceptions
     private static int readInt(String prompt, String errMsg,
                                Predicate<Integer> isValid, int defaultValue) {
         while (true) {
@@ -162,14 +166,13 @@ public class Simulation {
         }
     }
 
-    //Overloaded methods
+    //[T6] Method Overloading
     private static double readDouble(String prompt, double defaultValue) {
         return readDouble(prompt, "", d -> true, defaultValue);
     }
-    //Helper method used to read user input, example of Predicate, lambda and overloading
+    //[T4][T6] Overloading & Lambdas/Predicate
     private static double readDouble(String prompt, String errMsg, Predicate<Double> isValid, double defaultValue) {
         while (true) {
-            
             System.out.println(prompt);
             String line = input.nextLine();
             if (line.isBlank()) {
@@ -231,6 +234,7 @@ public class Simulation {
         return terrains;
     }
 
+    //[T4][T8] Lambdas, BiPredicates, Checked Exceptions Using Custom Exception Type
     private static ArrayList<GridPosition> getIgnitionPoints(BiPredicate<Integer, Integer> areValidCoords,
                                                       BiPredicate<Integer, Integer> isFlammableCell) {
         ArrayList<GridPosition> ignitionPoints = new ArrayList<>();

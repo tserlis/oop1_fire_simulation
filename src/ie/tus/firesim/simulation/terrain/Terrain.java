@@ -1,5 +1,5 @@
 package ie.tus.firesim.simulation.terrain;
-
+//[T1] inheritance, abstract classes, sealed classes
 public sealed abstract class Terrain permits Ash, Urban, Water, Grassland, Forest {
     private final String name;
     private int fuel;
@@ -20,6 +20,7 @@ public sealed abstract class Terrain permits Ash, Urban, Water, Grassland, Fores
         return fuel;
     }
 
+    //[T10] defensive copying
     public abstract Terrain copy();
 
 
